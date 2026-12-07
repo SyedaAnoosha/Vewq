@@ -1,0 +1,266 @@
+# Vewq — one command to run everything:  docker compose up
+#
+#   http://localhost:3000   Vewq web app        (frontend/)
+#   http://localhost:8000   Supabase API gateway (auth, rest, realtime)
+#   http://localhost:8025   Mailpit dev mailbox  (applicant links land here)
+#   127.0.0.1:54322         Postgres (local tools and DB tests only)
+#
+# No secrets live in this repo. On first start the `secrets` service generates
+# random keys into the `secrets` Docker volume; every other service reads them
+# from there. `docker compose down -v` wipes them (and the database) for a fresh start.
+
+name: vewq
+
+services:
+  # ───────────────────────────── backend ─────────────────────────────
+
+  # Generates JWT secret, API keys and DB password once, into the `secrets` volume.
+  secrets:
+    image: node:24-alpine
+    volumes:
+      - secrets:/secrets
+      - ./backend/scripts/gen-secrets.mjs:/gen-secrets.mjs:ro
+    command: ["node", "/gen-secrets.mjs", "/secrets"]
+    restart: "no"
+
+  db:
+    image: supabase/postgres:17.6.1.136
+    restart: unless-stopped
+    depends_on:
+      secrets:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:54322:5432"
+    volumes:
+      - ./backend/docker/db/init/realtime.sql:/docker-entrypoint-initdb.d/migrations/99-realtime.sql:ro
+      - ./backend/docker/db/init/roles.sql:/docker-entrypoint-initdb.d/init-scripts/99-roles.sql:ro
+      - db-data:/var/lib/postgresql/data
+      - db-config:/etc/postgresql-custom
+      - secrets:/secrets:ro
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      PGPORT: 5432
+      POSTGRES_PORT: 5432
+      PGDATABASE: postgres
+      POSTGRES_DB: postgres
+    entrypoint:
+      - sh
+      - -c
+      - '. /secrets/env && export PGPASSWORD="$$POSTGRES_PASSWORD" && exec docker-entrypoint.sh "$$@"'
+      - --
+    command: ["postgres", "-c", "config_file=/etc/postgresql/postgresql.conf", "-c", "log_min_messages=fatal"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-h", "localhost"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Applies backend/supabase/migrations/*.sql in order, then the seed. Exits 0 when done.
+  migrate:
+    image: supabase/postgres:17.6.1.136
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./backend:/backend:ro
+      - secrets:/secrets:ro
+    environment:
+      PGHOST: db
+      PGPORT: 5432
+      PGUSER: postgres
+      PGDATABASE: postgres
+    entrypoint: ["/bin/sh", "/backend/scripts/migrate.sh"]
+    restart: "no"
+
+  auth:
+    image: supabase/gotrue:v2.199.0
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - secrets:/secrets:ro
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        . /secrets/env &&
+        export GOTRUE_JWT_SECRET="$$JWT_SECRET"
+        GOTRUE_DB_DATABASE_URL="postgres://supabase_auth_admin:$$POSTGRES_PASSWORD@db:5432/postgres" &&
+        exec auth
+    command: []
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:9999/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: 9999
+      API_EXTERNAL_URL: http://localhost:8000
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_MAX_POOL_SIZE: 10
+      GOTRUE_SITE_URL: http://localhost:3000
+      GOTRUE_URI_ALLOW_LIST: http://localhost:3000
+      # Staff accounts are created by the seed only; nobody can sign up.
+      GOTRUE_DISABLE_SIGNUP: "true"
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: "true"
+      GOTRUE_EXTERNAL_PHONE_ENABLED: "false"
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: "false"
+      GOTRUE_MAILER_AUTOCONFIRM: "true"
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_ISSUER: http://localhost:8000/auth/v1
+      GOTRUE_SMTP_ADMIN_EMAIL: no-reply@vewq.local
+      GOTRUE_SMTP_HOST: mailpit
+      GOTRUE_SMTP_PORT: 1025
+      GOTRUE_SMTP_USER: ""
+      GOTRUE_SMTP_PASS: ""
+      GOTRUE_SMTP_SENDER_NAME: Vewq
+      GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/v1/verify
+
+  rest:
+    image: postgrest/postgrest:v14.18
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    volumes:
+      - secrets:/secrets:ro
+    healthcheck:
+      test: ["CMD", "postgrest", "--ready"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    environment:
+      # "@file" = PostgREST reads the value from that file (the image has no shell).
+      PGRST_DB_URI: "@/secrets/rest_db_uri"
+      PGRST_JWT_SECRET: "@/secrets/jwt_secret"
+      PGRST_DB_SCHEMAS: public
+      PGRST_DB_EXTRA_SEARCH_PATH: public
+      PGRST_DB_MAX_ROWS: 1000
+      PGRST_DB_ANON_ROLE: anon
+      # Do not publish the schema description to anonymous callers.
+      PGRST_OPENAPI_MODE: disabled
+      PGRST_ADMIN_SERVER_PORT: 3001
+      PGRST_ADMIN_SERVER_HOST: localhost
+    command: ["postgrest"]
+
+  realtime:
+    # Realtime reads its tenant id ("realtime-dev") from the host name; keep this name.
+    container_name: realtime-dev.supabase-realtime
+    image: supabase/realtime:v2.177.1
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - '. /secrets/env && curl -sSfL --head -o /dev/null -H "Authorization: Bearer $$ANON_KEY" http://localhost:4000/api/tenants/realtime-dev/health'
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    environment:
+      PORT: 4000
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: supabase_admin
+      DB_NAME: postgres
+      DB_AFTER_CONNECT_QUERY: "SET search_path TO _realtime"
+      ERL_AFLAGS: -proto_dist inet_tcp
+      GEN_RPC_SOCKET_IP: 127.0.0.1
+      CLUSTER_STRATEGIES: ""
+      RLIMIT_NOFILE: "10000"
+      APP_NAME: realtime
+      SEED_SELF_HOST: "true"
+      RUN_JANITOR: "true"
+      DISABLE_HEALTHCHECK_LOGGING: "true"
+    volumes:
+      # Entrypoint loads DB password, JWT secret and keys from /secrets.
+      - ./backend/docker/realtime/docker-entrypoint.sh:/docker-entrypoint.sh:ro
+      - secrets:/secrets:ro
+    entrypoint: ["/bin/sh", "/docker-entrypoint.sh"]
+    command: ["/app/bin/server"]
+
+  # Single public entry point for the Supabase APIs (routes only, see Caddyfile).
+  gateway:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on:
+      auth:
+        condition: service_healthy
+      rest:
+        condition: service_healthy
+      realtime:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/docker/gateway/Caddyfile:/etc/caddy/Caddyfile:ro
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8000/auth/v1/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Dev mailbox: catches every email (staff + applicant links). UI on :8025.
+  mailpit:
+    image: axllent/mailpit:v1.29
+    restart: unless-stopped
+    ports:
+      - "8025:8025"
+
+  # ───────────────────────────── frontend ─────────────────────────────
+
+  web:
+    build:
+      context: ./frontend
+      args:
+        # Public URL only. Keys are NOT baked into the image; they are read at runtime.
+        NEXT_PUBLIC_SUPABASE_URL: http://localhost:8000
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      gateway:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    ports:
+      - "3000:3000"
+    volumes:
+      - secrets:/secrets:ro
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        . /secrets/env &&
+        export SUPABASE_ANON_KEY="$$ANON_KEY" SUPABASE_SERVICE_ROLE_KEY="$$SERVICE_ROLE_KEY" &&
+        exec node server.js
+    command: []
+    environment:
+      # Server-side code reaches the gateway over the Docker network.
+      SUPABASE_INTERNAL_URL: http://gateway:8000
+      SITE_URL: http://localhost:3000
+      SMTP_HOST: mailpit
+      SMTP_PORT: 1025
+      MAIL_FROM: "Vewq <no-reply@vewq.local>"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+volumes:
+  secrets:
+  db-data:
+  db-config:

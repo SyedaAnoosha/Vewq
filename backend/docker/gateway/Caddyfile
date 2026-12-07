@@ -1,0 +1,48 @@
+# Vewq API gateway: one URL (http://localhost:8000) in front of the Supabase services.
+# Same paths as Supabase's own gateway, so supabase-js works unchanged.
+# Auth, REST and Realtime each verify the JWT themselves; the gateway only routes.
+{
+	admin off
+	auto_https off
+}
+
+:8000 {
+	# Auth (GoTrue)
+	handle_path /auth/v1/* {
+		reverse_proxy auth:9999
+	}
+
+	# Database REST API (PostgREST)
+	handle_path /rest/v1/* {
+		reverse_proxy rest:3000
+	}
+
+	# Realtime admin endpoints are never exposed
+	handle /realtime/v1/api/tenants* {
+		respond "Forbidden" 403
+	}
+	handle /realtime/v1/api/openapi* {
+		respond "Forbidden" 403
+	}
+
+	# Realtime REST
+	handle_path /realtime/v1/api/* {
+		rewrite * /api{path}
+		reverse_proxy realtime:4000 {
+			# Realtime reads the tenant id from the first part of the Host header
+			header_up Host realtime-dev.supabase-realtime
+		}
+	}
+
+	# Realtime websocket
+	handle_path /realtime/v1/* {
+		rewrite * /socket{path}
+		reverse_proxy realtime:4000 {
+			header_up Host realtime-dev.supabase-realtime
+		}
+	}
+
+	handle {
+		respond "Not found" 404
+	}
+}
