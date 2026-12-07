@@ -1,0 +1,27 @@
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-1);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.glyph {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border-strong);
+}
+
+[data-status="confirmed"] .glyph {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+[data-status="cancelled"] .glyph {
+  border-radius: 0;
+  border: 0;
+  background:
+    linear-gradient(45deg, transparent 43%, var(--text-muted) 43% 57%, transparent 57%),
+    linear-gradient(-45deg, transparent 43%, var(--text-muted) 43% 57%, transparent 57%);
+}

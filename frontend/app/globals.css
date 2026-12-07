@@ -1,25 +1,4 @@
-/* Base only. Full design tokens arrive in TASK-040 (styles/tokens.css). */
-:root {
-  --bg: #f4f7f4;
-  --surface: #ffffff;
-  --text: #13201c;
-  --text-muted: #5f6e68;
-  --primary: #14463c;
-  --border: #d3ddd7;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #0e1513;
-    --surface: #17211e;
-    --text: #e6eeea;
-    --text-muted: #8c9c95;
-    --primary: #7ccfae;
-    --border: #2a3833;
-    color-scheme: dark;
-  }
-}
+@import "../styles/tokens.css";
 
 *,
 *::before,
@@ -37,7 +16,39 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans), system-ui, sans-serif;
-  font-size: 16px;
+  font-size: var(--fs-md);
   line-height: 1.5;
-  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-weight: 600;
+}
+
+a {
+  color: var(--primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }

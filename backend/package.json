@@ -1,0 +1,16 @@
+{
+  "name": "vewq-backend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:db": "vitest run --dir tests"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "2.120.0",
+    "@types/node": "26.6.11",
+    "@types/pg": "8.23.1",
+    "pg": "8.23.1",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  }
+}

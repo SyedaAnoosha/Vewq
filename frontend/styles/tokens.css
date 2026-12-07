@@ -1,0 +1,75 @@
+/* Vewq design tokens (docs/04 §4–7). "The agency diary": one pine green, borders over shadows. */
+:root {
+  color-scheme: light;
+  --primary: #14463c;
+  --primary-hover: #0e352d;
+  --on-primary: #ffffff;
+  --secondary: #2e6a5c;
+  --accent: #17a673;
+  --bg: #f4f7f4;
+  --bg-secondary: #eaf0eb;
+  --surface: #ffffff;
+  --text: #13201c;
+  --text-secondary: #3e4c47;
+  --text-muted: #5f6e68;
+  --border: #d3ddd7;
+  --border-strong: #8fa199;
+  --success: #1d7349;
+  --success-bg: #e5f3ea;
+  --warning: #8a5300;
+  --warning-bg: #fbf0dc;
+  --error: #b3261e;
+  --error-bg: #fbe9e7;
+  --info: #1f5b85;
+  --info-bg: #e6eff6;
+  --focus: #14463c;
+
+  --fs-xs: 0.75rem;   /* 12 / 16 */
+  --fs-sm: 0.875rem;  /* 14 / 20 */
+  --fs-md: 1rem;      /* 16 / 24 */
+  --fs-lg: 1.125rem;  /* 18 / 26 */
+  --fs-xl: 1.375rem;  /* 22 / 28 */
+  --fs-2xl: 1.75rem;  /* 28 / 34 */
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --shadow-1: 0 1px 2px rgb(19 32 28 / 8%), 0 4px 12px rgb(19 32 28 / 8%);
+  --content-max: 1280px;
+  --bar-height: 56px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --primary: #7ccfae;
+    --primary-hover: #9addc1;
+    --on-primary: #0b1a16;
+    --secondary: #5fb297;
+    --accent: #3acb8e;
+    --bg: #0e1513;
+    --bg-secondary: #131c19;
+    --surface: #17211e;
+    --text: #e6eeea;
+    --text-secondary: #b3c2bc;
+    --text-muted: #8c9c95;
+    --border: #2a3833;
+    --border-strong: #4e625a;
+    --success: #5cc68e;
+    --success-bg: #12291e;
+    --warning: #e3a64a;
+    --warning-bg: #2c2112;
+    --error: #f28b82;
+    --error-bg: #2e1715;
+    --info: #7fb6de;
+    --info-bg: #132433;
+    --focus: #7ccfae;
+  }
+}

@@ -1,0 +1,104 @@
+.page {
+  max-width: 400px;
+  margin: 0 0 0 max(var(--sp-4), 12vw);
+  padding: var(--sp-7) 0;
+}
+
+.title {
+  font-size: var(--fs-xl);
+  color: var(--primary);
+}
+
+.lead {
+  color: var(--text-secondary);
+  margin: var(--sp-1) 0 var(--sp-5);
+}
+
+.form {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.field {
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.field label {
+  font-size: var(--fs-sm);
+  font-weight: 500;
+}
+
+.field input {
+  height: 44px;
+  padding: 0 var(--sp-3);
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+}
+
+.submit {
+  height: 44px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--on-primary);
+  background: var(--primary);
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.submit:hover {
+  background: var(--primary-hover);
+}
+
+.submit[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.error {
+  margin: 0;
+  padding: var(--sp-3);
+  color: var(--error);
+  background: var(--error-bg);
+  border-left: 3px solid var(--error);
+  font-size: var(--fs-sm);
+}
+
+.demo {
+  margin-top: var(--sp-7);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+}
+
+.demo h2 {
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.demo table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.demo th,
+.demo td {
+  text-align: left;
+  padding: var(--sp-1) var(--sp-2) var(--sp-1) 0;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+.demo td:last-child {
+  word-break: break-all;
+}
+
+@media (max-width: 767px) {
+  .page {
+    margin: 0 var(--sp-4);
+    padding-top: var(--sp-6);
+  }
+}
