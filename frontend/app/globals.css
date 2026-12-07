@@ -1,0 +1,43 @@
+/* Base only. Full design tokens arrive in TASK-040 (styles/tokens.css). */
+:root {
+  --bg: #f4f7f4;
+  --surface: #ffffff;
+  --text: #13201c;
+  --text-muted: #5f6e68;
+  --primary: #14463c;
+  --border: #d3ddd7;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1513;
+    --surface: #17211e;
+    --text: #e6eeea;
+    --text-muted: #8c9c95;
+    --primary: #7ccfae;
+    --border: #2a3833;
+    color-scheme: dark;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
