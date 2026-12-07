@@ -55,11 +55,14 @@ services:
       timeout: 5s
       retries: 20
 
-  # Applies backend/supabase/migrations/*.sql in order, then the seed. Exits 0 when done.
+  # Applies backend/supabase/migrations/*.sql in order, then the demo seed
+  # (two agencies). Exits 0 when done. Waits for auth so auth.users exists.
   migrate:
     image: supabase/postgres:17.6.1.136
     depends_on:
       db:
+        condition: service_healthy
+      auth:
         condition: service_healthy
     volumes:
       - ./backend:/backend:ro
