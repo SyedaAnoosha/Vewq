@@ -6,7 +6,7 @@ async function login(page: Page, email: string) {
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
 }
 
 test("signed-out visitors are sent to the login page", async ({ page }) => {
@@ -18,7 +18,7 @@ test("wrong password gets one generic message", async ({ page }) => {
   await page.goto("/login");
   await page.getByLabel("Email").fill("admin@harbour.example.test");
   await page.getByLabel("Password").fill("not-the-password");
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByText(/Email or password is not right/)).toBeVisible();
 });
 
@@ -27,7 +27,13 @@ test("admin lands on the agency diary and sees only their agency", async ({ page
   await expect(page).toHaveURL(/\/calendar/);
   await expect(page.getByRole("heading", { name: "Agency diary" })).toBeVisible();
   await expect(page.getByText("Harbour & Birch Lettings").first()).toBeVisible();
-  await expect(page.getByText("Quayside Row").first()).toBeVisible();
+  // Grid on desktop, list on phone: agency A properties are on screen either way.
+  await expect(
+    page
+      .getByText(/HB-10\d/)
+      .filter({ visible: true })
+      .first(),
+  ).toBeVisible();
   // Kestrel Homes (agency B) data never appears.
   await expect(page.getByText("Heron Street")).toHaveCount(0);
   await page.goto("/audit");
@@ -42,7 +48,9 @@ test("agent sees only their own diary and cannot open the audit log", async ({ p
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
 });
 
-test("landlord lands on own properties, has no diary, sees no applicant names", async ({ page }) => {
+test("landlord lands on own properties, has no diary, sees no applicant names", async ({
+  page,
+}) => {
   await login(page, "margaret@landlord.example.test");
   await expect(page).toHaveURL(/\/properties/);
   await expect(page.getByRole("heading", { name: "My properties" })).toBeVisible();

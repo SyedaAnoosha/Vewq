@@ -53,3 +53,77 @@ export function weekLabel(days: string[]): string {
 export function londonDateTime(iso: string): string {
   return formatInTimeZone(iso, TIME_ZONE, "d MMM yyyy, HH:mm");
 }
+
+/** One London day as UTC instants [from, to). 23 or 25 hours long on clock-change days. */
+export function londonDay(date: string) {
+  return {
+    from: fromZonedTime(`${date}T00:00:00`, TIME_ZONE),
+    to: fromZonedTime(`${format(addDays(parseISO(date), 1), "yyyy-MM-dd")}T00:00:00`, TIME_ZONE),
+    previous: format(addDays(parseISO(date), -1), "yyyy-MM-dd"),
+    next: format(addDays(parseISO(date), 1), "yyyy-MM-dd"),
+  };
+}
+
+/**
+ * London wall-clock date + time -> UTC ISO string. Returns null for a time that does
+ * not exist (e.g. 01:30 on the day clocks go forward) or for malformed input.
+ */
+export function londonToUtc(date: string, time: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) return null;
+  const instant = fromZonedTime(`${date}T${time}:00`, TIME_ZONE);
+  if (Number.isNaN(instant.getTime())) return null;
+  // Round trip: a skipped wall-clock time comes back different.
+  if (formatInTimeZone(instant, TIME_ZONE, "yyyy-MM-dd HH:mm") !== `${date} ${time}`) return null;
+  return instant.toISOString();
+}
+
+/** "GMT" or "BST" for an instant. */
+export function zoneLabel(iso: string): string {
+  return formatInTimeZone(iso, TIME_ZONE, "zzz") === "GMT" ? "GMT" : "BST";
+}
+
+/** Minutes after local midnight in London (for placing blocks on a grid). */
+export function londonMinutes(iso: string): number {
+  const [h, m] = formatInTimeZone(iso, TIME_ZONE, "HH:mm").split(":").map(Number);
+  return h * 60 + m;
+}
+
+/** "Wednesday 10 February 2027" for a YYYY-MM-DD date. */
+export function longDayLabel(date: string): string {
+  return format(parseISO(date), "EEEE d MMMM yyyy");
+}
+
+/** "Wed 10 Feb 2027, 14:30 GMT" in London time. */
+export function londonWhen(iso: string): string {
+  return `${formatInTimeZone(iso, TIME_ZONE, "EEE d MMM yyyy, HH:mm")} ${zoneLabel(iso)}`;
+}
+
+/** Quarter-hour times between two hours, e.g. ["08:00", "08:15", ...]. */
+export function quarterHours(fromHour = 7, toHour = 20): string[] {
+  const out: string[] = [];
+  for (let h = fromHour; h < toHour; h++) {
+    for (const m of ["00", "15", "30", "45"]) out.push(`${String(h).padStart(2, "0")}:${m}`);
+  }
+  return out;
+}
+
+/** True if the instant is still ahead of now. */
+export function isFuture(iso: string, now: Date = new Date()): boolean {
+  return Date.parse(iso) > now.getTime();
+}
+
+/** London minutes after midnight, right now. */
+export function londonNowMinutes(now: Date = new Date()): number {
+  return londonMinutes(now.toISOString());
+}
+
+/** Only diary URLs are accepted as a "back" target (no open redirects). */
+export function safeDiaryHref(value: unknown, fallbackDate: string): string {
+  if (
+    typeof value === "string" &&
+    /^\/calendar(\?(view=(day|week)&)?date=\d{4}-\d{2}-\d{2}|\?view=(day|week))?$/.test(value)
+  ) {
+    return value;
+  }
+  return `/calendar?view=week&date=${fallbackDate}`;
+}

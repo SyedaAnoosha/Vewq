@@ -49,6 +49,11 @@ for file in "$MIGRATIONS_DIR"/*.sql; do
 done
 echo "migrate: $applied new migration(s) applied"
 
+# A running PostgREST caches the schema: tell it to reload so new functions show up.
+if [ "$applied" -gt 0 ]; then
+  psql_run -c "notify pgrst, 'reload schema'"
+fi
+
 for file in "$SEED_DIR"/*.sql; do
   [ -e "$file" ] || continue
   echo "seed: running $(basename "$file")"

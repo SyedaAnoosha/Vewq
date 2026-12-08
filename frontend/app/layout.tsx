@@ -1,11 +1,19 @@
 import type { Metadata } from "next";
-import { IBM_Plex_Sans } from "next/font/google";
+import { cookies } from "next/headers";
+import { Fraunces, Instrument_Sans } from "next/font/google";
+import { THEME_COOKIE, toTheme } from "@/lib/theme";
 import "./globals.css";
 
-const plexSans = IBM_Plex_Sans({
+// UI text: Instrument Sans (crisp, tabular figures for times).
+// Headings: Fraunces, a soft editorial serif that gives the diary some character.
+const sans = Instrument_Sans({
   variable: "--font-sans",
   subsets: ["latin"],
-  weight: ["400", "500", "600"],
+});
+const display = Fraunces({
+  variable: "--font-display",
+  subsets: ["latin"],
+  axes: ["opsz", "SOFT"],
 });
 
 export const metadata: Metadata = {
@@ -13,9 +21,11 @@ export const metadata: Metadata = {
   description: "Viewing scheduler for estate agencies",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Light (white) unless the user picked dark. Read on the server: no flash on load.
+  const theme = toTheme((await cookies()).get(THEME_COOKIE)?.value);
   return (
-    <html lang="en-GB" className={plexSans.variable}>
+    <html lang="en-GB" className={`${sans.variable} ${display.variable}`} data-theme={theme}>
       <body>{children}</body>
     </html>
   );

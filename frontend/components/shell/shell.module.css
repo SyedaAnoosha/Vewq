@@ -1,6 +1,10 @@
 .bar {
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  color: var(--bar-text);
+  background: var(--bar-bg);
+  border-bottom: 1px solid var(--bar-line);
 }
 
 .barInner {
@@ -13,13 +17,41 @@
   padding: 0 var(--sp-6);
 }
 
-.agency {
-  align-self: center;
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+/* The mark: a diary page with one booked slot. */
+.mark {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--bar-accent);
+  border-radius: var(--radius-sm);
+  background: linear-gradient(var(--bar-accent), var(--bar-accent)) 3px 9px / 12px 4px no-repeat;
+}
+
+.product {
+  font-family: var(--font-heading);
+  font-size: var(--fs-lg);
   font-weight: 600;
-  color: var(--primary);
+  font-variation-settings:
+    "opsz" 36,
+    "SOFT" 50;
+  color: var(--bar-text);
+}
+
+.agency {
+  padding-left: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--bar-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  border-left: 1px solid var(--bar-line);
 }
 
 .mainNav {
@@ -43,20 +75,30 @@
 .navLink {
   display: flex;
   align-items: center;
-  color: var(--text-secondary);
+  font-weight: 500;
+  color: var(--bar-muted);
   text-decoration: none;
-  border-bottom: 2px solid transparent;
+  border-bottom: 3px solid transparent;
+  border-top: 3px solid transparent;
 }
 
 .navLink:hover {
-  color: var(--text);
-  border-bottom-color: var(--border-strong);
+  color: var(--bar-text);
 }
 
 .navLink[aria-current="page"] {
-  color: var(--text);
+  color: var(--bar-text);
   font-weight: 600;
-  border-bottom-color: var(--primary);
+  border-bottom-color: var(--bar-accent);
+}
+
+/* Inside the (light/dark surface) account menu, links use page colours. */
+.menuList .navLink {
+  color: var(--text-secondary);
+}
+
+.menuList .navLink[aria-current="page"] {
+  color: var(--text);
 }
 
 .account {
@@ -66,17 +108,60 @@
 }
 
 .accountButton {
-  display: grid;
-  place-items: center;
-  width: 36px;
-  height: 36px;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 40px;
+  padding: 0 var(--sp-2) 0 4px;
   font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--primary);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
+  color: var(--bar-text);
+  border: 1px solid var(--bar-line);
+  border-radius: 999px;
   cursor: pointer;
   list-style: none;
+}
+
+.accountButton:hover,
+.account[open] .accountButton {
+  border-color: var(--bar-muted);
+  background: rgb(255 255 255 / 8%);
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--bar-bg);
+  background: var(--bar-accent);
+  border-radius: 50%;
+}
+
+.accountName {
+  font-weight: 500;
+}
+
+.accountName::after {
+  content: "";
+  display: inline-block;
+  margin-left: var(--sp-2);
+  border: 4px solid transparent;
+  border-top-color: currentColor;
+  transform: translateY(2px);
+}
+
+.menuRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+  padding-bottom: var(--sp-3);
+  font-size: var(--fs-sm);
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
 }
 
 .accountButton::-webkit-details-marker {
@@ -84,11 +169,12 @@
 }
 
 .menu {
+  color: var(--text);
   position: absolute;
   right: 0;
   top: calc(100% + var(--sp-2));
   z-index: 10;
-  min-width: 240px;
+  min-width: 280px;
   padding: var(--sp-4);
   background: var(--surface);
   border: 1px solid var(--border);
@@ -134,8 +220,17 @@
     padding: 0 var(--sp-4);
   }
 
-  .mainNav {
+  .mainNav,
+  .accountName,
+  .product {
     display: none;
+  }
+
+  .agency {
+    padding-left: 0;
+    border-left: 0;
+    font-weight: 600;
+    color: var(--bar-text);
   }
 
   .menuNav {

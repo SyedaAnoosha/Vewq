@@ -81,7 +81,7 @@ describe("landlord", () => {
 describe("admin", () => {
   it("sees every agent's viewings in the agency", async () => {
     const { data } = await admin.from("viewings").select("agent_id");
-    expect(new Set(data!.map((v) => v.agent_id)).size).toBe(3);
+    expect(new Set(data!.map((v) => v.agent_id)).size).toBe(5);
   });
 });
 

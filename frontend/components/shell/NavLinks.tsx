@@ -10,7 +10,9 @@ export function NavLinks({ items, className }: { items: NavItem[]; className?: s
   return (
     <ul className={className}>
       {items.map((item) => {
-        const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+        const active = [item.href, ...(item.also ?? [])].some(
+          (p) => pathname === p || pathname.startsWith(`${p}/`),
+        );
         return (
           <li key={item.href}>
             <Link

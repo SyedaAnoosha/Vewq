@@ -19,6 +19,28 @@ body {
   font-size: var(--fs-md);
   line-height: 1.5;
   font-feature-settings: "tnum";
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-variation-settings:
+    "opsz" 72,
+    "SOFT" 50;
+  letter-spacing: -0.01em;
+}
+
+/* Small caps label above a heading. */
+.eyebrow {
+  display: block;
+  margin-bottom: var(--sp-1);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--secondary);
 }
 
 h1,

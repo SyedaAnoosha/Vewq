@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { addDays } from "date-fns";
 import { requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -54,7 +55,10 @@ export default async function PropertiesPage() {
     <>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>{profile.role === "landlord" ? "My properties" : "Properties"}</h1>
+          <span className="eyebrow">{profile.agencyName}</span>
+          <h1 className={styles.title}>
+            {profile.role === "landlord" ? "My properties" : "Properties"}
+          </h1>
           <p className={styles.sub}>{properties.length} properties</p>
         </div>
       </div>
@@ -74,7 +78,9 @@ export default async function PropertiesPage() {
           <tbody>
             {properties.map((p) => (
               <tr key={p.id}>
-                <td data-label="Ref">{p.ref_code}</td>
+                <td data-label="Ref">
+                  <Link href={`/properties/${p.id}`}>{p.ref_code}</Link>
+                </td>
                 <td data-label="Address">
                   {p.address_line1}, {p.town}
                 </td>

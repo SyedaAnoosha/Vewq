@@ -31,6 +31,7 @@ export default async function AuditPage() {
     <>
       <div className={styles.header}>
         <div>
+          <span className="eyebrow">{profile.agencyName}</span>
           <h1 className={styles.title}>Audit log</h1>
           <p className={styles.sub}>Who created, moved or cancelled each viewing. Newest first.</p>
         </div>

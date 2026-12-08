@@ -57,9 +57,13 @@ export const ids = {
   adminA: "a1000000-0000-4000-8000-000000000001",
   tomA: "a2000000-0000-4000-8000-000000000001",
   priyaA: "a2000000-0000-4000-8000-000000000002",
+  callumA: "a2000000-0000-4000-8000-000000000003",
   margaretA: "a3000000-0000-4000-8000-000000000001",
   propertyA1: "a4000000-0000-4000-8000-000000000001",
+  propertyA3: "a4000000-0000-4000-8000-000000000003",
+  propertyA4: "a4000000-0000-4000-8000-000000000004",
   propertyA5: "a4000000-0000-4000-8000-000000000005",
+  propertyA7: "a4000000-0000-4000-8000-000000000007",
   adminB: "b1000000-0000-4000-8000-000000000001",
   liamB: "b2000000-0000-4000-8000-000000000001",
   propertyB1: "b4000000-0000-4000-8000-000000000001",
@@ -68,6 +72,41 @@ export const ids = {
 export const emails = {
   adminA: "admin@harbour.example.test",
   tomA: "tom@harbour.example.test",
+  priyaA: "priya@harbour.example.test",
   margaretA: "margaret@landlord.example.test",
   adminB: "admin@kestrel.example.test",
 };
+
+/**
+ * A fresh client that reuses a signed-in user's token. Each one sends its own
+ * HTTP requests, so 20 of them are 20 separate requests through the gateway.
+ */
+export async function cloneClient(signedIn: SupabaseClient): Promise<SupabaseClient> {
+  const { data } = await signedIn.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error("client is not signed in");
+  return createClient(API_URL, ANON_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: { headers: { Authorization: `Bearer ${token}` } },
+  });
+}
+
+/** Remove test viewings (and their audit rows) that start on the given London dates. */
+export async function clearViewingsOn(db: pg.Client, dates: string[]) {
+  await db.query(
+    `with gone as (
+       delete from public.viewings
+       where (starts_at at time zone 'Europe/London')::date = any($1::date[])
+       returning id)
+     delete from public.audit_log where viewing_id in (select id from gone)`,
+    [dates],
+  );
+}
+
+
+/** The web server's privileged client (applicant magic-link calls). Tests only. */
+export function serviceClient(): SupabaseClient {
+  return createClient(API_URL, secrets.SERVICE_ROLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
