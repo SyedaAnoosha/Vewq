@@ -53,6 +53,7 @@ export function BookingForm({
     const data = new FormData(e.currentTarget, submitter);
     startTransition(() => action(data));
   }
+  const suggestedPlace = properties.find((p) => p.id === state.suggestedProperty)?.label;
   const fe = state.fieldErrors ?? {};
   const invalid = (k: keyof typeof fe) =>
     fe[k] ? { "aria-invalid": true, "aria-describedby": `${k}-error` } : {};
@@ -156,7 +157,7 @@ export function BookingForm({
           <>
             <p className={styles.subtitle} id="suggestions-title">
               {state.suggestions.length > 0
-                ? `Best times on ${longDate(state.suggestedFor)}. Fill in the applicant below, then book one.`
+                ? `${state.suggestions.length < 3 ? `Only ${state.suggestions.length} ${state.suggestions.length === 1 ? "time fits" : "times fit"}` : "Best times"} on ${longDate(state.suggestedFor)}, ranked by time of day, travel between properties and how busy each agent is. Fill in the applicant below, then book one.`
                 : `No free times on ${longDate(state.suggestedFor)} for this property. Try another day.`}
             </p>
             {state.suggestions.length > 0 && (
@@ -165,13 +166,8 @@ export function BookingForm({
                   <li key={s.agent_id + s.starts_at} className={styles.suggestion}>
                     <span>
                       <strong>{fmt(s.starts_at)}</strong> with {s.agent_name}
-                      <span className={styles.muted}>
-                        {" "}
-                        ·{" "}
-                        {s.travel_minutes > 0
-                          ? `${s.travel_minutes} min travel around it`
-                          : "no travel needed"}
-                      </span>
+                      {suggestedPlace && <> at {suggestedPlace}</>}
+                      <span className={styles.reason}>{s.reason}</span>
                     </span>
                     <SubmitButton
                       pending={isPending}

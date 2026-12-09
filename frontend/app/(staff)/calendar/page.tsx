@@ -20,6 +20,7 @@ import { AgendaList } from "@/components/calendar/AgendaList";
 import { RealtimeRefresher } from "@/components/calendar/RealtimeRefresher";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { buttonClass } from "@/components/ui/Button";
+import { controlClass } from "@/components/ui/Field";
 import page from "../page.module.css";
 import styles from "@/components/calendar/calendar.module.css";
 
@@ -40,10 +41,19 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
   const range = view === "day" ? day : week;
   const days = view === "day" ? [date] : week.days;
 
-  const [{ rows, failed }, agents] = await Promise.all([
+  const [{ rows: allRows, failed }, allAgents] = await Promise.all([
     viewingsBetween(range.from, range.to),
     bookableAgents(profile),
   ]);
+
+  // Admin-only filter by agent. Agents see only their own diary anyway (RLS).
+  const agentParam = typeof sp.agent === "string" ? sp.agent : "";
+  const agentFilter = isAdmin && allAgents.some((a) => a.id === agentParam) ? agentParam : null;
+  const agents = agentFilter ? allAgents.filter((a) => a.id === agentFilter) : allAgents;
+  const rows = agentFilter ? allRows.filter((v) => v.agent_id === agentFilter) : allRows;
+  /** Diary URL that keeps the current agent filter. */
+  const diaryHref = (v: string, d?: string) =>
+    `/calendar?${new URLSearchParams({ view: v, ...(d && { date: d }), ...(agentFilter && { agent: agentFilter }) })}`;
 
   let columns: GridColumn[];
   if (view === "day") {
@@ -60,7 +70,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
     columns = week.days.map((d) => ({
       key: d,
       label: dayLabel(d),
-      href: `/calendar?view=day&date=${d}`,
+      href: diaryHref("day", d),
       today: d === today,
       items: rows.filter((v) => londonDate(v.starts_at) === d),
     }));
@@ -69,7 +79,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
   const prev = view === "day" ? day.previous : week.previous;
   const next = view === "day" ? day.next : week.next;
   const heading = isAdmin ? "Agency diary" : "My diary";
-  const backHref = `/calendar?view=${view}&date=${date}`;
+  const backHref = diaryHref(view, date);
 
   // Summary for the range on screen.
   const live = rows.filter((v) => v.status !== "cancelled");
@@ -127,16 +137,10 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
 
       <div className={styles.toolbar}>
         <nav aria-label="View" className={styles.seg}>
-          <Link
-            href={`/calendar?view=day&date=${date}`}
-            aria-current={view === "day" ? "page" : undefined}
-          >
+          <Link href={diaryHref("day", date)} aria-current={view === "day" ? "page" : undefined}>
             Day
           </Link>
-          <Link
-            href={`/calendar?view=week&date=${date}`}
-            aria-current={view === "week" ? "page" : undefined}
-          >
+          <Link href={diaryHref("week", date)} aria-current={view === "week" ? "page" : undefined}>
             Week
           </Link>
         </nav>
@@ -144,10 +148,33 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
           aria-label={view === "day" ? "Day" : "Week"}
           className={`${styles.group} ${styles.nav}`}
         >
-          <Link href={`/calendar?view=${view}&date=${prev}`}>‹ Previous</Link>
-          <Link href={`/calendar?view=${view}`}>Today</Link>
-          <Link href={`/calendar?view=${view}&date=${next}`}>Next ›</Link>
+          <Link href={diaryHref(view, prev)}>‹ Previous</Link>
+          <Link href={diaryHref(view)}>Today</Link>
+          <Link href={diaryHref(view, next)}>Next ›</Link>
         </nav>
+        {isAdmin && (
+          <form method="get" action="/calendar" className={styles.filter}>
+            <input type="hidden" name="view" value={view} />
+            <input type="hidden" name="date" value={date} />
+            <label htmlFor="agent-filter">Agent</label>
+            <select
+              id="agent-filter"
+              name="agent"
+              defaultValue={agentFilter ?? ""}
+              className={controlClass}
+            >
+              <option value="">All agents</option>
+              {allAgents.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.full_name}
+                </option>
+              ))}
+            </select>
+            <button type="submit" className={styles.filterButton}>
+              Show
+            </button>
+          </form>
+        )}
       </div>
 
       <RealtimeRefresher supabaseUrl={serverEnv.publicSupabaseUrl} anonKey={serverEnv.anonKey} />

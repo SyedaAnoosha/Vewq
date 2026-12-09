@@ -65,3 +65,10 @@
   font-size: var(--fs-sm);
   font-weight: 600;
 }
+
+.reason {
+  display: block;
+  margin-top: 2px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}

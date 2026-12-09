@@ -433,7 +433,7 @@
   color: var(--text-muted);
 }
 
-/* Desktop: grid. Phone: agenda list (docs/04 DES-022). */
+/* Desktop: grid. Phone: agenda list. */
 .agenda {
   display: none;
 }
@@ -493,4 +493,43 @@
   color: var(--bg);
   background: var(--error);
   border-radius: var(--radius-sm);
+}
+
+/* Admin agent filter: a plain GET form, works without JavaScript. */
+.filter {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+}
+
+.filter select {
+  width: auto;
+  min-width: 160px;
+}
+
+.filterButton {
+  min-height: 44px;
+  padding: 0 var(--sp-3);
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.filterButton:hover {
+  border-color: var(--primary);
+}
+
+@media (max-width: 767px) {
+  .filter {
+    width: 100%;
+  }
+
+  .filter select {
+    flex: 1;
+    min-width: 0;
+  }
 }

@@ -17,6 +17,12 @@ export type Suggestion = {
   agent_name: string;
   starts_at: string;
   travel_minutes: number;
+  travel_before: number | null;
+  travel_after: number | null;
+  day_load: number;
+  score: number;
+  /** Why this option ranks where it does, e.g. "10 min from HB-102 · light day (1 booked)". */
+  reason: string;
 };
 
 export type BookingState = {
@@ -26,6 +32,8 @@ export type BookingState = {
   >;
   suggestions?: Suggestion[];
   suggestedFor?: string;
+  /** The property the suggestions are for (shown on each suggestion). */
+  suggestedProperty?: string;
 };
 
 // Any 8-4-4-4-12 hex id (seed ids are not all RFC-4122 versioned).
@@ -88,7 +96,7 @@ export async function bookingAction(_prev: BookingState, form: FormData): Promis
       date,
       uuid.safeParse(agentField).success ? agentField : null,
     );
-    return { suggestions, suggestedFor: date };
+    return { suggestions, suggestedFor: date, suggestedProperty: property };
   }
 
   // Which slot: a picked suggestion ("agentId|iso") or the manual agent + time fields.
@@ -139,7 +147,12 @@ export async function bookingAction(_prev: BookingState, form: FormData): Promis
       date,
       profile.role === "agent" ? profile.id : null,
     );
-    return { error: messageFor(data.code), suggestions, suggestedFor: date };
+    return {
+      error: messageFor(data.code),
+      suggestions,
+      suggestedFor: date,
+      suggestedProperty: property,
+    };
   }
 
   const sent = await issueAndSendLink(supabase, data.id, "booked", profile.agencyName);

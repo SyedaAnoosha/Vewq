@@ -30,6 +30,39 @@ const hhmm = (min: number) =>
 
 const rowsFrom = (min: number) => (min - GRID_START) / STEP;
 
+/**
+ * Side-by-side lanes for viewings that overlap in time in one column (a week column
+ * holds every agent's viewings for that day). Returns lane index and lane count per id,
+ * so no viewing is ever drawn on top of another.
+ */
+function lanesFor(items: { id: string; starts_at: string; ends_at: string }[]) {
+  const sorted = [...items].sort(
+    (a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at) || a.id.localeCompare(b.id),
+  );
+  const out = new Map<string, { lane: number; of: number }>();
+  let cluster: string[] = [];
+  let clusterEnd = 0;
+  let laneEnds: number[] = [];
+  const close = () => {
+    for (const id of cluster) out.get(id)!.of = laneEnds.length;
+    cluster = [];
+    laneEnds = [];
+  };
+  for (const v of sorted) {
+    const start = Date.parse(v.starts_at);
+    const end = Date.parse(v.ends_at);
+    if (cluster.length && start >= clusterEnd) close();
+    let lane = laneEnds.findIndex((e) => e <= start);
+    if (lane === -1) lane = laneEnds.push(end) - 1;
+    else laneEnds[lane] = end;
+    out.set(v.id, { lane, of: 1 });
+    cluster.push(v.id);
+    clusterEnd = Math.max(clusterEnd, end);
+  }
+  close();
+  return out;
+}
+
 export function DiaryGrid({
   columns,
   showAgent,
@@ -94,15 +127,23 @@ export function DiaryGrid({
           return m >= GRID_START && m < GRID_END;
         });
         const outside = c.items.length - inside.length;
-        const busy = new Set(
-          c.items.filter((v) => v.status !== "cancelled").map((v) => londonMinutes(v.starts_at)),
-        );
+        const lanes = lanesFor(inside);
+        // Spans of every drawn block in London minutes, cancelled ones too
+        // (they are still shown). A "+ Book" slot is hidden if its 30 min
+        // overlap any block, so it never sits under one (axe target-size).
+        // A cancelled time can still be booked from "New viewing".
+        const busy = c.items
+          .map((v) => {
+            const s = londonMinutes(v.starts_at);
+            return [s, s + (Date.parse(v.ends_at) - Date.parse(v.starts_at)) / 60_000] as const;
+          });
+        const slotFree = (m: number) => busy.every(([s, e]) => e <= m || s >= m + 30);
 
         return (
           <div key={c.key} className={styles.col} data-today={c.today || undefined}>
             {c.slotHref &&
               Array.from({ length: ROWS / 2 }, (_, i) => GRID_START + i * 30)
-                .filter((m) => !busy.has(m) && !busy.has(m - 15) && !busy.has(m + 15))
+                .filter(slotFree)
                 .map((m) => (
                   <Link
                     key={m}
@@ -116,6 +157,7 @@ export function DiaryGrid({
                 ))}
 
             {inside.map((v) => {
+              const { lane, of } = lanes.get(v.id) ?? { lane: 0, of: 1 };
               const rows = Math.max(
                 2,
                 (Date.parse(v.ends_at) - Date.parse(v.starts_at)) / 60_000 / STEP,
@@ -135,7 +177,13 @@ export function DiaryGrid({
                   style={{
                     top: `calc(var(--row) * ${rowsFrom(londonMinutes(v.starts_at))})`,
                     height: `calc(var(--row) * ${rows} - 3px)`,
+                    ...(of > 1 && {
+                      left: `calc(4px + (100% - 8px) * ${lane} / ${of})`,
+                      right: "auto",
+                      width: `calc((100% - 8px) / ${of} - 2px)`,
+                    }),
                   }}
+                  data-lanes={of > 1 ? of : undefined}
                 >
                   <span className={styles.blockTop}>
                     <strong>{londonTime(v.starts_at)}</strong>

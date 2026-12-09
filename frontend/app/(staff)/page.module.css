@@ -205,3 +205,51 @@ a.what:hover > :first-child {
   margin: var(--sp-1) 0 0;
   font-weight: 600;
 }
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  align-items: end;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-4);
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.filters label {
+  display: grid;
+  gap: var(--sp-1);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+
+.filterActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.filterButton {
+  min-height: 44px;
+  padding: 0 var(--sp-4);
+  font: inherit;
+  font-weight: 600;
+  color: var(--on-primary);
+  background: var(--primary);
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.pager {
+  display: flex;
+  justify-content: space-between;
+  margin-top: var(--sp-4);
+}
+
+/* Audit row whose viewing no longer exists. */
+.muted {
+  color: var(--text-muted);
+}

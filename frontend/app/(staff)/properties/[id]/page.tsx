@@ -62,7 +62,9 @@ export default async function PropertyPage({ params }: PageProps<"/properties/[i
       p_from: now.toISOString(),
       p_to: to.toISOString(),
     });
-    rows = ((res.data ?? []) as (Row & { property_id: string })[]).filter((v) => v.property_id === id);
+    rows = ((res.data ?? []) as (Row & { property_id: string })[]).filter(
+      (v) => v.property_id === id,
+    );
   } else {
     // RLS: an agent only gets their own viewings here; an admin gets the whole agency's.
     const res = await supabase
@@ -72,13 +74,15 @@ export default async function PropertyPage({ params }: PageProps<"/properties/[i
       .gte("starts_at", now.toISOString())
       .lt("starts_at", to.toISOString())
       .order("starts_at");
-    rows = ((res.data ?? []) as unknown as {
-      id: string;
-      starts_at: string;
-      status: ViewingStatus;
-      applicant_name: string;
-      agent: { full_name: string } | null;
-    }[]).map((v) => ({
+    rows = (
+      (res.data ?? []) as unknown as {
+        id: string;
+        starts_at: string;
+        status: ViewingStatus;
+        applicant_name: string;
+        agent: { full_name: string } | null;
+      }[]
+    ).map((v) => ({
       id: v.id,
       starts_at: v.starts_at,
       status: v.status,
