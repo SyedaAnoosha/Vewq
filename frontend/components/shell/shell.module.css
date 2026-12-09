@@ -245,6 +245,14 @@
     gap: 0;
   }
 
+  .accountButton {
+    min-height: 44px;
+  }
+
+  .signOut {
+    height: 44px;
+  }
+
   .menuList .navLink {
     min-height: 44px;
     border-bottom: 0;

@@ -139,14 +139,14 @@
   border-left: 2px solid var(--border-strong);
 }
 
-.history li {
+.history ol > li {
   position: relative;
   display: grid;
   padding: 0 0 var(--sp-3) var(--sp-4);
   font-size: var(--fs-sm);
 }
 
-.history li::before {
+.history ol > li::before {
   content: "";
   position: absolute;
   left: -6px;
@@ -158,13 +158,39 @@
   border-radius: 50%;
 }
 
-.history li[data-action="cancelled"]::before {
+.history ol > li[data-action="cancelled"]::before {
   border-color: var(--error);
 }
 
-.history li span {
+.history ol > li > .when {
   font-size: var(--fs-xs);
   color: var(--text-muted);
+}
+
+.changes {
+  margin: var(--sp-1) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-xs);
+  color: var(--text);
+}
+
+.changes li {
+  padding: 1px 0;
+  overflow-wrap: anywhere;
+}
+
+.changeField {
+  color: var(--text-muted);
+}
+
+.changes del {
+  color: var(--text-muted);
+}
+
+.changes ins {
+  text-decoration: none;
+  font-weight: 600;
 }
 
 .back {
