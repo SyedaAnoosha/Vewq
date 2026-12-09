@@ -6,7 +6,12 @@ export default defineConfig({
   fullyParallel: false,
   // One shared database: run one test at a time.
   workers: 1,
-  retries: 0,
+  // Docker Desktop port forwarding on Windows sometimes stalls a page.goto
+  // for 30 s. One retry covers that. A real bug still fails twice.
+  retries: process.env.CI ? 2 : 1,
+  // Slow laptops running the whole Supabase stack in Docker need headroom.
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
   reporter: "list",
   use: { baseURL: process.env.BASE_URL ?? "http://localhost:3000", trace: "retain-on-failure" },
   projects: [

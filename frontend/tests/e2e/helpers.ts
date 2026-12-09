@@ -10,7 +10,7 @@ export async function login(page: Page, email: string) {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password").fill(PASSWORD);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await expect(page).not.toHaveURL(/\/login/);
+  await expect(page).not.toHaveURL(/\/login/, { timeout: 15_000 });
 }
 
 /**
@@ -45,6 +45,29 @@ export function clearDays(days: string[]) {
     ],
     { cwd: repoRoot, stdio: "pipe" },
   );
+}
+
+/** Run one read-only SQL query in the DB container and return the first column of the first row. */
+export function sqlValue(query: string): string {
+  return execFileSync(
+    "docker",
+    ["compose", "exec", "-T", "db", "psql", "-U", "postgres", "-At", "-c", query],
+    { cwd: repoRoot, stdio: "pipe", encoding: "utf8" },
+  )
+    .split(/\r?\n/)[0]
+    .trim();
+}
+
+/** Id of a seeded viewing, found by applicant name (seed names are unique). */
+export function seededViewingId(applicant: string): string {
+  const id = sqlValue(
+    `select id from public.viewings where applicant_name = '${applicant.replace(/'/g, "''")}' limit 1`,
+  );
+  if (!id)
+    throw new Error(
+      `Seed viewing for ${applicant} not found. Reset the stack (docker compose down -v).`,
+    );
+  return id;
 }
 
 /** Latest email to `to` in Mailpit, as plain text. Waits until it arrives. */

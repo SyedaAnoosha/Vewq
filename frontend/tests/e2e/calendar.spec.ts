@@ -23,11 +23,13 @@ test("admin books a viewing and sees it in the day diary", async ({ page }, info
   });
 
   await expect(page.getByText("Viewing booked.")).toBeVisible();
-  await expect(page.getByText(/10:00 GMT/)).toBeVisible();
+  await expect(page.getByText(/10:00–10:30 GMT/)).toBeVisible();
   await expect(page.getByRole("article").getByText("Booked", { exact: true })).toBeVisible();
 
   await page.getByRole("link", { name: "‹ Back to the diary" }).click();
-  await expect(page).toHaveURL((url) => url.pathname === "/calendar" && url.searchParams.get("date") === day);
+  await expect(page).toHaveURL(
+    (url) => url.pathname === "/calendar" && url.searchParams.get("date") === day,
+  );
   // Grid on desktop, list on phone: either way the viewing is there.
   await expect(
     page
@@ -78,6 +80,12 @@ test("suggestions: find the best 3 and book one in one click", async ({ page }, 
 
   const picks = page.getByRole("button", { name: /^Book \d\d:\d\d$/ });
   await expect(picks).toHaveCount(3);
+  // Each suggestion names the agent, the time and the property (spec 5.3).
+  const cards = page.getByRole("listitem").filter({ has: picks });
+  await expect(cards).toHaveCount(3);
+  for (const card of await cards.all()) {
+    await expect(card).toContainText(/\d\d:\d\d with .+ at HB-101 · Flat 2, 14 Quayside Row/);
+  }
   await expect(page.getByLabel("Full name")).toHaveValue("Grace Hopper"); // not cleared
   await picks.first().click();
   await expect(page.getByText("Viewing booked.")).toBeVisible();
@@ -100,7 +108,7 @@ test("move and cancel from the viewing page", async ({ page }, info) => {
   await page.getByLabel("Start time (UK)").selectOption("13:00");
   await page.getByRole("button", { name: "Move viewing" }).click();
   await expect(page.getByText("Viewing moved.")).toBeVisible();
-  await expect(page.getByText(/13:00 GMT/)).toBeVisible();
+  await expect(page.getByText(/13:00–13:30 GMT/)).toBeVisible();
 
   await page.getByText("Cancel viewing", { exact: true }).click();
   await page.getByLabel("Reason (optional)").fill("Applicant found a flat");
@@ -148,4 +156,25 @@ test("an agent books only for themself", async ({ page }, info) => {
   await page.goto(`/viewings/new?date=${day}`);
   await expect(page.getByLabel("Agent")).toHaveValue("Tom Whitfield");
   await expect(page.getByLabel("Agent")).toHaveAttribute("readonly", "");
+});
+
+// TEST-026 · empty and "nothing possible" states say so plainly instead of showing a blank.
+test("empty states: a free day and a day with no free times", async ({ page }, info) => {
+  const [day] = testDays(info);
+  await login(page, "admin@harbour.example.test");
+
+  await page.goto(`/calendar?view=day&date=${day}`);
+  if (info.project.name === "phone") {
+    await expect(page.getByText(/^No viewings on /).first()).toBeVisible();
+  } else {
+    await expect(page.getByText("Free", { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole("link", { name: /^Book \d\d:\d\d/ }).first()).toBeVisible();
+  }
+
+  // Saturday: nobody works, so suggestions explain that instead of an empty list.
+  await page.goto(`/viewings/new?date=2027-02-20`);
+  await page.getByLabel("Property").selectOption({ label: HB101 });
+  await page.getByLabel("Date").fill("2027-02-20");
+  await page.getByRole("button", { name: "Find best times" }).click();
+  await expect(page.getByText(/No free times on Saturday 20 February/)).toBeVisible();
 });
