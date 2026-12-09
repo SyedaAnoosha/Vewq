@@ -27,8 +27,10 @@ const securityHeaders = [
   { key: "Content-Security-Policy", value: csp },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "X-Content-Type-Options", value: "nosniff" },
-  // Magic-link tokens live in the URL: never leak them to another site in Referer.
-  { key: "Referrer-Policy", value: "no-referrer" },
+  // Magic-link tokens live in the URL: never send them to another site in Referer.
+  // "same-origin", not "no-referrer": with no-referrer the browser sends `Origin: null`
+  // on same-site POSTs, and Next.js then rejects Server Actions as cross-origin.
+  { key: "Referrer-Policy", value: "same-origin" },
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
 ];
 
