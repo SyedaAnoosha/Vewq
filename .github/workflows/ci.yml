@@ -29,6 +29,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:unit
+      - name: Dependency check (no high or critical advisories)
+        run: npm audit --audit-level=high --omit=dev
 
   stack:
     name: Stack (DB rules, 20-request race, e2e)
