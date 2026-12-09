@@ -4,7 +4,7 @@
 import { describe, it, expect, beforeAll, afterAll, afterEach } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type pg from "pg";
-import { adminDb, asUser, clearViewingsOn, ids, emails } from "./helpers/stack";
+import { adminDb, asUser, ids, emails } from "./helpers/stack";
 
 const SPRING = "2027-03-28"; // Sun: 01:00 GMT -> 02:00 BST (UTC+1 after)
 const AUTUMN = "2027-10-31"; // Sun: 02:00 BST -> 01:00 GMT (UTC+0 after)
@@ -13,13 +13,24 @@ const MON_BST = "2027-03-29"; // Mon after spring change: Tom works 09:00–17:3
 let db: pg.Client;
 let admin: SupabaseClient;
 
+// The seed has its own viewings on these days (Felix Moore, Isla Murray, Theo Jenkins
+// with Tom at 10:00). Never clear whole days here: only remove what this file books.
+const MINE = "clock@example.test";
+async function removeMine() {
+  await db.query(
+    `with gone as (delete from public.viewings where applicant_email = $1 returning id)
+     delete from public.audit_log where viewing_id in (select id from gone)`,
+    [MINE],
+  );
+}
+
 beforeAll(async () => {
   db = adminDb();
   await db.connect();
-  await clearViewingsOn(db, [SPRING, AUTUMN, MON_BST]);
+  await removeMine();
   admin = await asUser(emails.adminA);
 });
-afterEach(() => clearViewingsOn(db, [SPRING, AUTUMN, MON_BST]));
+afterEach(() => removeMine());
 afterAll(() => db?.end());
 
 function book(start: string) {
@@ -28,7 +39,7 @@ function book(start: string) {
     p_agent: ids.tomA,
     p_starts_at: start,
     p_applicant_name: "Clock Change",
-    p_applicant_email: "clock@example.test",
+    p_applicant_email: MINE,
   });
 }
 
@@ -45,13 +56,24 @@ async function stored(id: string) {
 }
 
 describe("TEST-031: spring forward (BST starts)", () => {
-  it("10:00 London on the change day is 09:00 UTC, lasts 30 real minutes", async () => {
-    const { data, error } = await book(`${SPRING}T09:00:00Z`);
+  it("the seeded 10:00 viewing on the change day is 09:00 UTC and 30 real minutes", async () => {
+    const { rows } = await db.query(
+      `select id from public.viewings where applicant_name = 'Felix Moore' and agency_id = $1`,
+      [ids.agencyA],
+    );
+    const v = await stored(rows[0].id);
+    expect(v.start_local).toBe(`${SPRING} 10:00`);
+    expect(v.end_local).toBe("10:30");
+    expect(Number(v.minutes)).toBe(30);
+  });
+
+  it("booking 12:00 London on the change day stores 11:00 UTC, 30 real minutes", async () => {
+    const { data, error } = await book(`${SPRING}T11:00:00Z`);
     expect(error).toBeNull();
     expect(data).toMatchObject({ ok: true });
     const v = await stored(data.id);
-    expect(v.start_local).toBe(`${SPRING} 10:00`);
-    expect(v.end_local).toBe("10:30");
+    expect(v.start_local).toBe(`${SPRING} 12:00`);
+    expect(v.end_local).toBe("12:30");
     expect(Number(v.minutes)).toBe(30);
   });
 
@@ -67,10 +89,10 @@ describe("TEST-031: spring forward (BST starts)", () => {
     expect(late.data).toMatchObject({ ok: false, code: "OUTSIDE_HOURS" });
   });
 
-  it("the Monday after: 09:00 BST = 08:00 UTC is bookable", async () => {
-    const { data } = await book(`${MON_BST}T08:00:00Z`);
+  it("the Monday after: 17:00 BST = 16:00 UTC is Tom's last slot", async () => {
+    const { data } = await book(`${MON_BST}T16:00:00Z`);
     expect(data).toMatchObject({ ok: true });
-    expect((await stored(data.id)).start_local).toBe(`${MON_BST} 09:00`);
+    expect((await stored(data.id)).start_local).toBe(`${MON_BST} 17:00`);
   });
 
   it("suggestions on the change day sit inside 10:00–15:30 London, on the 15-minute grid", async () => {
@@ -96,11 +118,23 @@ describe("TEST-031: spring forward (BST starts)", () => {
 });
 
 describe("TEST-032: fall back (GMT returns)", () => {
-  it("10:00 London on the change day is 10:00 UTC", async () => {
-    const { data } = await book(`${AUTUMN}T10:00:00Z`);
+  it("the seeded 10:00 viewing on the change day is 10:00 UTC and 30 real minutes", async () => {
+    const { rows } = await db.query(
+      `select id, starts_at = '${AUTUMN}T10:00:00Z'::timestamptz as utc_ok
+       from public.viewings where applicant_name = 'Theo Jenkins' and agency_id = $1`,
+      [ids.agencyA],
+    );
+    expect(rows[0].utc_ok).toBe(true);
+    const v = await stored(rows[0].id);
+    expect(v.start_local).toBe(`${AUTUMN} 10:00`);
+    expect(Number(v.minutes)).toBe(30);
+  });
+
+  it("booking 12:00 London on the change day stores 12:00 UTC", async () => {
+    const { data } = await book(`${AUTUMN}T12:00:00Z`);
     expect(data).toMatchObject({ ok: true });
     const v = await stored(data.id);
-    expect(v.start_local).toBe(`${AUTUMN} 10:00`);
+    expect(v.start_local).toBe(`${AUTUMN} 12:00`);
     expect(Number(v.minutes)).toBe(30);
   });
 
