@@ -1,4 +1,4 @@
-/* Vewq design tokens (docs/04 §4–7). "The agency diary": one pine green, borders over shadows.
+/* Vewq design tokens. "The agency diary": one pine green, borders over shadows.
    Light (white) is the default. Dark is opt-in: <html data-theme="dark">, set by the theme toggle. */
 :root,
 :root[data-theme="light"] {

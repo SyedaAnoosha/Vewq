@@ -8,7 +8,7 @@ const LABEL: Record<ViewingStatus, string> = {
   cancelled: "Cancelled",
 };
 
-/** Status as shape + word, never colour alone (docs/04 §4.3). */
+/** Status as shape + word, never colour alone. */
 export function StatusMark({ status }: { status: ViewingStatus }) {
   return (
     <span className={styles.status} data-status={status}>
