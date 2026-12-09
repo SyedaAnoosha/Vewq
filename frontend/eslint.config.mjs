@@ -7,7 +7,7 @@ const eslintConfig = defineConfig([
   ...nextTs,
   {
     rules: {
-      // XSS guard: never inject raw HTML (SEC-0xx, see docs/06).
+      // XSS guard: never inject raw HTML.
       "react/no-danger": "error",
     },
   },

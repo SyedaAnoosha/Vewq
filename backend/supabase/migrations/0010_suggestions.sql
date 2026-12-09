@@ -4,7 +4,7 @@
 -- window, overlaps, travel gap). Read-only and lock-free: book_viewing re-checks under
 -- its locks, so a suggestion that went stale in the meantime is simply refused.
 --
--- Ranking (BR-007): earliest start, then least travel (before + after), then the agent
+-- Ranking: earliest start, then least travel (before + after), then the agent
 -- with fewest viewings that day, then name. Never two picks at the same start, and at
 -- most one pick per agent per 60 minutes, so the three options are really different.
 

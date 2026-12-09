@@ -1,7 +1,5 @@
-# ── Private planning material (kept out of the public repo) ──
 *.pdf
 *.md
-docs/
 # READMEs must ship with the repo
 !README.md
 !**/README.md
