@@ -60,4 +60,10 @@ for file in "$SEED_DIR"/*.sql; do
   psql_run --single-transaction -f "$file"
 done
 
+# Fresh tables have no planner statistics until autovacuum gets round to them
+# (minutes later). Without them the first bookings got slow plans and timed out.
+psql_run <<'SQL'
+select format('analyze %I.%I', schemaname, tablename) from pg_tables where schemaname = 'public' \gexec
+SQL
+
 echo "migrate: done"
