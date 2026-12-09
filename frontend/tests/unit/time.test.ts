@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import {
   londonTime,
+  londonWhen,
   londonWeek,
   parseDateParam,
   londonDate,
@@ -66,5 +67,32 @@ describe("zone and grid helpers", () => {
   it("the day the clocks go forward is 23 hours long", () => {
     const d = londonDay("2027-03-28");
     expect((d.to.getTime() - d.from.getTime()) / 3600_000).toBe(23);
+  });
+});
+
+describe("londonWhen with an end time", () => {
+  it("spring-forward day: 09:00Z–09:30Z is 10:00–10:30 BST", () => {
+    expect(londonWhen("2027-03-28T09:00:00Z", "2027-03-28T09:30:00Z")).toBe(
+      "Sun 28 Mar 2027, 10:00–10:30 BST",
+    );
+  });
+  it("fall-back day: 10:00Z–10:30Z is 10:00–10:30 GMT", () => {
+    expect(londonWhen("2027-10-31T10:00:00Z", "2027-10-31T10:30:00Z")).toBe(
+      "Sun 31 Oct 2027, 10:00–10:30 GMT",
+    );
+  });
+  it("without an end it keeps the old format", () => {
+    expect(londonWhen("2027-02-10T14:30:00Z")).toBe("Wed 10 Feb 2027, 14:30 GMT");
+  });
+});
+
+describe("TEST-033 clock-change edge cases", () => {
+  it("01:30 on 28 Mar 2027 does not exist (clocks jump 01:00 -> 02:00)", () => {
+    expect(londonToUtc("2027-03-28", "01:30")).toBeNull();
+    expect(londonToUtc("2027-03-28", "02:00")).toBe("2027-03-28T01:00:00.000Z");
+  });
+  it("01:30 on 31 Oct 2027 happens twice; we take the first (BST) one", () => {
+    expect(londonToUtc("2027-10-31", "01:30")).toBe("2027-10-31T00:30:00.000Z");
+    expect(londonToUtc("2027-10-31", "02:00")).toBe("2027-10-31T02:00:00.000Z");
   });
 });

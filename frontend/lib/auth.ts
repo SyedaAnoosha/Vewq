@@ -53,5 +53,7 @@ export async function requireProfile(allowed?: Role[]): Promise<Profile> {
 
 /** Where each role lands after login. */
 export function homeFor(role: Role): string {
-  return role === "landlord" ? "/properties" : "/calendar";
+  // Admins plan the week; agents work through their day.
+  if (role === "landlord") return "/properties";
+  return role === "admin" ? "/calendar?view=week" : "/calendar?view=day";
 }

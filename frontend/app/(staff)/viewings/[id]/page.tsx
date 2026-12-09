@@ -7,6 +7,8 @@ import { isFuture, londonDate, londonDateTime, londonWhen, safeDiaryHref } from 
 import { StatusMark, type ViewingStatus } from "@/components/StatusMark";
 import { FormAlert } from "@/components/ui/FormAlert";
 import { ViewingActions } from "@/components/viewing/ViewingActions";
+import { ChangeList } from "@/components/viewing/ChangeList";
+import { auditEntries, type AuditEntry } from "@/lib/data/audit";
 import page from "../../page.module.css";
 import styles from "@/components/viewing/viewing.module.css";
 
@@ -15,6 +17,7 @@ export const metadata = { title: "Viewing · Vewq" };
 type Viewing = {
   id: string;
   starts_at: string;
+  ends_at: string;
   status: ViewingStatus;
   applicant_name: string;
   applicant_email: string;
@@ -23,14 +26,6 @@ type Viewing = {
   cancel_reason: string | null;
   property: { ref_code: string; address_line1: string; town: string; postcode: string } | null;
   agent: { full_name: string } | null;
-};
-
-type AuditRow = {
-  id: number;
-  action: string;
-  actor_kind: string;
-  actor_id: string | null;
-  created_at: string;
 };
 
 const DONE: Record<string, { tone: "success" | "info"; text: string }> = {
@@ -54,14 +49,6 @@ const DONE: Record<string, { tone: "success" | "info"; text: string }> = {
   resent: { tone: "success", text: "A new link was emailed. Any older link no longer works." },
 };
 
-const ACTION_LABEL: Record<string, string> = {
-  created: "Booked",
-  rescheduled: "Moved",
-  confirmed: "Confirmed",
-  cancelled: "Cancelled",
-  updated: "Updated",
-};
-
 export default async function ViewingPage({ params, searchParams }: PageProps<"/viewings/[id]">) {
   const profile = await requireProfile(["admin", "agent"]);
   const { id } = await params;
@@ -73,7 +60,7 @@ export default async function ViewingPage({ params, searchParams }: PageProps<"/
   const { data } = await supabase
     .from("viewings")
     .select(
-      "id, starts_at, status, applicant_name, applicant_email, applicant_phone, notes, cancel_reason, property:properties(ref_code, address_line1, town, postcode), agent:profiles(full_name)",
+      "id, starts_at, ends_at, status, applicant_name, applicant_email, applicant_phone, notes, cancel_reason, property:properties(ref_code, address_line1, town, postcode), agent:profiles(full_name)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -81,24 +68,8 @@ export default async function ViewingPage({ params, searchParams }: PageProps<"/
   const v = data as unknown as Viewing;
 
   // History: admins only (RLS returns nothing to anyone else anyway).
-  let history: AuditRow[] = [];
-  const names = new Map<string, string>();
-  if (profile.role === "admin") {
-    const { data: rows } = await supabase
-      .from("audit_log")
-      .select("id, action, actor_kind, actor_id, created_at")
-      .eq("viewing_id", id)
-      .order("id");
-    history = rows ?? [];
-    const actorIds = [...new Set(history.map((h) => h.actor_id).filter((x): x is string => !!x))];
-    if (actorIds.length) {
-      const { data: people } = await supabase
-        .from("profiles")
-        .select("id, full_name")
-        .in("id", actorIds);
-      for (const p of people ?? []) names.set(p.id, p.full_name);
-    }
-  }
+  const history: AuditEntry[] =
+    profile.role === "admin" ? await auditEntries({ viewingId: id }) : [];
 
   const message = typeof done === "string" ? DONE[done] : undefined;
   const active = v.status !== "cancelled" && isFuture(v.starts_at);
@@ -127,7 +98,7 @@ export default async function ViewingPage({ params, searchParams }: PageProps<"/
       <div className={styles.layout}>
         <article className={styles.card} data-status={v.status}>
           <div className={styles.whenRow}>
-            <p className={styles.when}>{londonWhen(v.starts_at)}</p>
+            <p className={styles.when}>{londonWhen(v.starts_at, v.ends_at)}</p>
             <StatusMark status={v.status} />
           </div>
           <dl className={styles.facts}>
@@ -187,13 +158,11 @@ export default async function ViewingPage({ params, searchParams }: PageProps<"/
               <ol>
                 {history.map((h) => (
                   <li key={h.id} data-action={h.action}>
-                    <strong>{ACTION_LABEL[h.action] ?? h.action}</strong> by{" "}
-                    {h.actor_kind === "applicant"
-                      ? "the applicant"
-                      : h.actor_kind === "system"
-                        ? "the system"
-                        : (names.get(h.actor_id ?? "") ?? "staff")}
-                    <span>{londonDateTime(h.created_at)}</span>
+                    <div>
+                      <strong>{h.actionLabel}</strong> by {h.by}
+                    </div>
+                    <span className={styles.when}>{londonDateTime(h.at)}</span>
+                    <ChangeList changes={h.changes} />
                   </li>
                 ))}
               </ol>

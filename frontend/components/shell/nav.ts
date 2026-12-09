@@ -10,6 +10,8 @@ export function navFor(role: Role): NavItem[] {
     { href: "/calendar", label: "Diary", also: ["/viewings"] },
     { href: "/properties", label: "Properties" },
   ];
-  if (role === "admin") items.push({ href: "/audit", label: "Audit" });
+  if (role === "admin") {
+    items.push({ href: "/agents", label: "Agents" }, { href: "/audit", label: "Audit" });
+  }
   return items;
 }

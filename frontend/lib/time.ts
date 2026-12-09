@@ -74,6 +74,12 @@ export function londonToUtc(date: string, time: string): string | null {
   if (Number.isNaN(instant.getTime())) return null;
   // Round trip: a skipped wall-clock time comes back different.
   if (formatInTimeZone(instant, TIME_ZONE, "yyyy-MM-dd HH:mm") !== `${date} ${time}`) return null;
+  // A repeated wall-clock time (clocks go back, 01:00–01:59 happens twice): take the
+  // first one, still in BST, so the earlier moment is never skipped.
+  const hourBefore = new Date(instant.getTime() - 3_600_000);
+  if (formatInTimeZone(hourBefore, TIME_ZONE, "yyyy-MM-dd HH:mm") === `${date} ${time}`) {
+    return hourBefore.toISOString();
+  }
   return instant.toISOString();
 }
 
@@ -93,9 +99,10 @@ export function longDayLabel(date: string): string {
   return format(parseISO(date), "EEEE d MMMM yyyy");
 }
 
-/** "Wed 10 Feb 2027, 14:30 GMT" in London time. */
-export function londonWhen(iso: string): string {
-  return `${formatInTimeZone(iso, TIME_ZONE, "EEE d MMM yyyy, HH:mm")} ${zoneLabel(iso)}`;
+/** "Wed 10 Feb 2027, 14:30 GMT" in London time; with an end: "Wed 10 Feb 2027, 14:30–15:00 GMT". */
+export function londonWhen(iso: string, endIso?: string): string {
+  const end = endIso ? `–${formatInTimeZone(endIso, TIME_ZONE, "HH:mm")}` : "";
+  return `${formatInTimeZone(iso, TIME_ZONE, "EEE d MMM yyyy, HH:mm")}${end} ${zoneLabel(iso)}`;
 }
 
 /** Quarter-hour times between two hours, e.g. ["08:00", "08:15", ...]. */
