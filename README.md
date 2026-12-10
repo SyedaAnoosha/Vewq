@@ -2,7 +2,8 @@
 
 **A viewing scheduler for estate agencies.** Many agencies share one app. Each one books property viewings for its own agents, and none can ever see another's data.
 
-Built solo for Propily Build Week 2026, Full Stack track (The Viewing Scheduler).
+- Built solo for Propily Build Week 2026
+- As part of Full Stack track (The Viewing Scheduler).
 
 ```sh
 docker compose up        # then open http://localhost:3000
@@ -337,20 +338,6 @@ npm run dev
 `frontend/.env.local` is git-ignored. It holds keys for your local stack only.
 
 **Back up the database:** `sh backend/scripts/backup.sh` writes a gzipped dump of the app's schemas to `backups/` (git-ignored). The restore command is in the script.
-
-## What broke and why
-
-**Secrets nearly went into a public repo.** The first compose file held the JWT secret, API keys and DB password. Moving them to a `.env` file would break "one command, nothing else". _Fix:_ a `secrets` service generates random keys into a Docker volume on first start, and every service reads them at runtime. PostgREST reads them from files (`@file`), and the browser key is read at runtime rather than baked into the build. We scan for secrets before every commit.
-
-**The race test was right but too slow on a fresh stack.** Warm, each round of 20 took 40–300 ms with exactly 1 winner. Straight after `down -v` it hit the 20 s timeout. Freshly seeded tables had no planner statistics, and 20 slow plans in a row under the lock added up. _Fix:_ run `analyze` after the seed. _Lesson:_ test from the state the judges start in.
-
-**A security header broke our own forms.** `Referrer-Policy: no-referrer` (meant to keep magic-link tokens out of the Referer header) made Chromium send `Origin: null`, and Next.js rejected those Server Actions. _Fix:_ `same-origin`. Other sites still get no Referer.
-
-**Realtime looked dead on a cold stack.** Changes only start to flow a few seconds after "subscribed". _Fix:_ the isolation test sends warm-up changes first, then checks that no other agency's or agent's rows ever arrive.
-
-**Our own rules clashed with the clock-change demo.** A 90-day booking limit blocked the 2027 clock-change days, and a seed `UPDATE` would have written fake audit rows on every start. _Fix:_ the booking horizon is now a setting (366 days), and the seed writes each viewing once.
-
-**Smaller ones.** A copied Supabase role script half-built the database, so we now always test from an empty volume. Tabs left open across a rebuild failed on stale action ids, so **Try again** now reloads the page. Some test failures were the tests' fault (one even deleted the seeded demo viewings); we fixed a test only after proving the app was right.
 
 **Known limits.**
 
