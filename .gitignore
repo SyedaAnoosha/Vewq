@@ -3,6 +3,7 @@
 # READMEs must ship with the repo
 !README.md
 !**/README.md
+!what-broke-and-why.md
 
 # ── Dependencies (frontend/ and any future package) ──
 node_modules/
