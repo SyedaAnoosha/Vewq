@@ -126,6 +126,36 @@ flowchart LR
   S -. keys .-> W & A & R & RT & DB
 ```
 
+```mermaid
+flowchart LR
+  A["📞 Applicant asks<br/>to see a flat"] --> B["🧑‍💼 Agent or admin<br/>picks a time<br/>(or clicks 'Find best times')"]
+  B --> C{"Is the slot free,<br/>in working hours,<br/>with time to travel?"}
+  C -- "No" --> D["❌ Clear message:<br/>pick another time"]
+  D --> B
+  C -- "Yes" --> E["✅ Viewing booked"]
+  E --> F["📅 Every open calendar<br/>updates at once"]
+  E --> G["✉️ Applicant gets<br/>an email link"]
+  G --> H["Confirm · Move · Cancel<br/>(no password)"]
+  H --> F
+  E --> I["📝 Change saved<br/>in the history log"]
+  H --> I
+```
+
+```mermaid
+flowchart TB
+  subgraph A["🏢 Agency A"]
+    AA["👔 Admin<br/>sees and books<br/>for whole agency"]
+    AG["🧑‍💼 Agent<br/>sees and books<br/>own diary only"]
+    AL["🏠 Landlord<br/>reads own properties<br/>(no changes)"]
+  end
+  subgraph B["🏢 Agency B"]
+    BA["👔 Admin"]
+    BG["🧑‍💼 Agent"]
+    BL["🏠 Landlord"]
+  end
+  A x--x|"🔒 Never see each other"| B
+```
+
 **The one idea behind the design: the database is the security boundary.** RLS guards every read, three functions handle every write, and a trigger writes every audit row. The UI only hides buttons for convenience.
 
 1. **Sign-in.** The login form posts to a Next.js server action, which signs in through GoTrue. The session lives in a cookie. `proxy.ts` refreshes it on every request and sends signed-out users to `/login`.
