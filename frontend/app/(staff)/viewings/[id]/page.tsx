@@ -55,7 +55,7 @@ export default async function ViewingPage({ params, searchParams }: PageProps<"/
   const { done, back } = await searchParams;
   if (!isId(id)) notFound();
 
-  // RLS: another agency's viewing, or another agent's, simply does not come back -> 404.
+  // RLS hides other agencies' and agents' viewings -> 404.
   const supabase = await createClient();
   const { data } = await supabase
     .from("viewings")

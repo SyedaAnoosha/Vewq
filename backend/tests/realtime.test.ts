@@ -1,6 +1,4 @@
-// TEST-014 · Live updates respect the same RLS as reads: a Harbour & Birch admin's
-// realtime subscription never receives a Kestrel Homes change, and an agent never
-// receives a colleague's. (The two-window UI test is frontend/tests/e2e/realtime.spec.ts.)
+// Realtime must follow the same RLS as reads.
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import type { RealtimeChannel, SupabaseClient } from "@supabase/supabase-js";
 import type pg from "pg";
@@ -27,14 +25,13 @@ beforeAll(async () => {
 
 afterAll(async () => {
   for (const [c, ch] of channels) await c.removeChannel(ch);
-  // Close the sockets too: a live subscriber makes Realtime check every later change
-  // against RLS, which slows the 20-request race test that runs after this file.
+  // Open sockets slow the race test that runs after this file.
   for (const c of [adminA, tom, adminB]) c?.realtime.disconnect();
   await clearViewingsOn(db, [DAY]);
   await db?.end();
 });
 
-/** Subscribe as this user; resolves once the subscription is live. Collects applicant names. */
+/** Subscribe as this user and collect applicant names once live. */
 async function listen(client: SupabaseClient, name: string): Promise<string[]> {
   const seen: string[] = [];
   const { data } = await client.auth.getSession();
@@ -82,13 +79,12 @@ const until = async (check: () => boolean, ms = 20_000) => {
     await new Promise((r) => setTimeout(r, 100));
 };
 
-describe("TEST-014 realtime isolation", () => {
+describe("realtime isolation", () => {
   it("each subscriber only hears about rows they are allowed to read", async () => {
     const seenByAdminA = await listen(adminA, "adminA");
     const seenByTom = await listen(tom, "tom");
 
-    // Warm-up: on a fresh stack Realtime starts reading changes some seconds after the
-    // first subscription. Touch one of Tom's viewings until both listeners hear it.
+    // Warm-up: on a fresh stack Realtime starts late, so wait until both hear one.
     const warm = await book(adminA, ids.propertyA1, ids.tomA, "09:00", "Warm Up");
     expect(warm.data.ok).toBe(true);
     const warmedUp = () => seenByAdminA.includes("Warm Up") && seenByTom.includes("Warm Up");

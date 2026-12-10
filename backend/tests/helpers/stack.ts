@@ -1,5 +1,4 @@
-// Test helpers for the running Docker stack (`docker compose up` first).
-// Keys are read from the stack's `secrets` volume, so nothing secret lives in the repo.
+// Helpers for the running Docker stack; keys come from its `secrets` volume.
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -77,10 +76,7 @@ export const emails = {
   adminB: "admin@kestrel.example.test",
 };
 
-/**
- * A fresh client that reuses a signed-in user's token. Each one sends its own
- * HTTP requests, so 20 of them are 20 separate requests through the gateway.
- */
+/** A fresh client reusing a user's token; each one sends its own HTTP requests. */
 export async function cloneClient(signedIn: SupabaseClient): Promise<SupabaseClient> {
   const { data } = await signedIn.auth.getSession();
   const token = data.session?.access_token;
@@ -102,7 +98,6 @@ export async function clearViewingsOn(db: pg.Client, dates: string[]) {
     [dates],
   );
 }
-
 
 /** The web server's privileged client (applicant magic-link calls). Tests only. */
 export function serviceClient(): SupabaseClient {

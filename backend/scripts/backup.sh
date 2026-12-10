@@ -1,9 +1,5 @@
 #!/bin/sh
-# Backup of the Vewq database. Run from the repo root with the stack up:
-#   sh backend/scripts/backup.sh
-# Writes backups/vewq-YYYYMMDD-HHMMSS.sql.gz (git-ignored: it holds personal data).
-# Restore into a fresh stack:
-#   gunzip -c backups/<file>.sql.gz | docker compose exec -T db psql -U postgres -d postgres
+# Dumps the app's database to backups/ (git-ignored: it holds personal data).
 set -eu
 
 mkdir -p backups

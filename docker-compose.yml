@@ -1,13 +1,4 @@
-# Vewq — one command to run everything:  docker compose up
-#
-#   http://localhost:3000   Vewq web app        (frontend/)
-#   http://localhost:8000   Supabase API gateway (auth, rest, realtime)
-#   http://localhost:8025   Mailpit dev mailbox  (applicant links land here)
-#   127.0.0.1:54322         Postgres (local tools and DB tests only)
-#
-# No secrets live in this repo. On first start the `secrets` service generates
-# random keys into the `secrets` Docker volume; every other service reads them
-# from there. `docker compose down -v` wipes them (and the database) for a fresh start.
+# Run everything: docker compose up (app :3000, API :8000, mail :8025)
 
 name: vewq
 
@@ -55,8 +46,7 @@ services:
       timeout: 5s
       retries: 20
 
-  # Applies backend/supabase/migrations/*.sql in order, then the demo seed
-  # (two agencies). Exits 0 when done. Waits for auth so auth.users exists.
+  # Applies migrations, then the seed. Waits for auth so auth.users exists.
   migrate:
     image: supabase/postgres:17.6.1.136
     depends_on:

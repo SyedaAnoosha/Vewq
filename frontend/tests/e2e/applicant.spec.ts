@@ -1,4 +1,3 @@
-// TEST-060…068 (UI) · Applicant magic link: email, confirm, move, cancel, and dead links.
 import { test, expect } from "@playwright/test";
 import {
   bookViaForm,
@@ -100,7 +99,7 @@ test("cancel frees the slot; the link then stops working", async ({ page, browse
   await expect(page.getByText(/Cancelled by the applicant/).first()).toBeVisible();
 });
 
-test("TEST-066: edited, random and malformed links all get the same page", async ({
+test("edited, random and malformed links all get the same page", async ({
   page,
 }, info) => {
   const [, , day] = testDays(info);

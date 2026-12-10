@@ -1,5 +1,4 @@
 // Booking rules, enforced inside the database functions (not the UI).
-// TEST-046, TEST-051…057, TEST-059 and the audit trail TEST-070/071.
 import { describe, it, expect, beforeAll, afterAll, afterEach } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type pg from "pg";
@@ -91,7 +90,7 @@ async function travelMinutes(from: string, to: string): Promise<number> {
 const addMinutes = (iso: string, m: number) =>
   new Date(Date.parse(iso) + m * 60_000).toISOString();
 
-describe("TEST-046: travel_minutes", () => {
+describe("travel_minutes", () => {
   // 1 degree of latitude = 111.195 km on the 6371 km sphere.
   const km = (d: number) => d / 111.195;
   // ceil(km / 28 km/h * 60 + 8 min buffer)
@@ -109,7 +108,7 @@ describe("TEST-046: travel_minutes", () => {
 });
 
 describe("book_viewing: clashes", () => {
-  it("TEST-051: agent overlap is rejected", async () => {
+  it("agent overlap is rejected", async () => {
     await mustBook(admin, { start: at("10:00") });
     expect(
       await codeOf(
@@ -118,20 +117,20 @@ describe("book_viewing: clashes", () => {
     ).toBe("SLOT_TAKEN_AGENT");
   });
 
-  it("TEST-052: property overlap with a different agent is rejected", async () => {
+  it("property overlap with a different agent is rejected", async () => {
     await mustBook(admin, { start: at("10:00") });
     expect(
       await codeOf(book(admin, { agent: ids.priyaA, start: at("10:15") })),
     ).toBe("SLOT_TAKEN_PROPERTY");
   });
 
-  it("TEST-053: back-to-back viewings are allowed when no travel is needed", async () => {
+  it("back-to-back viewings are allowed when no travel is needed", async () => {
     await mustBook(admin, { start: at("10:00") });
     await mustBook(admin, { start: at("10:30") }); // same agent, same property
     await mustBook(admin, { agent: ids.priyaA, start: at("11:00") }); // same property, other agent
   });
 
-  it("TEST-054: travel gap is enforced before and after", async () => {
+  it("travel gap is enforced before and after", async () => {
     const travel = await travelMinutes(ids.propertyA1, ids.propertyA7);
     expect(travel).toBeGreaterThan(0);
     await mustBook(admin, { start: at("12:00") }); // A1 12:00–12:30
@@ -152,7 +151,7 @@ describe("book_viewing: clashes", () => {
     await mustBook(admin, { property: ids.propertyA7, start: firstFine });
   });
 
-  it("TEST-055: a cancelled slot can be booked again", async () => {
+  it("a cancelled slot can be booked again", async () => {
     const id = await mustBook(admin, { start: at("10:00") });
     const { data } = await admin.rpc("cancel_viewing", {
       p_id: id,
@@ -163,7 +162,7 @@ describe("book_viewing: clashes", () => {
   });
 });
 
-describe("TEST-059: book_viewing input and calendar rules", () => {
+describe("book_viewing: input and calendar rules", () => {
   it("outside working hours", async () => {
     expect(await codeOf(book(admin, { start: at("08:30") }))).toBe(
       "OUTSIDE_HOURS",
@@ -247,7 +246,7 @@ describe("book_viewing: who may book", () => {
   });
 });
 
-describe("TEST-056: database backstop", () => {
+describe("database backstop", () => {
   it("the exclusion constraint blocks an overlapping insert even without the function", async () => {
     await mustBook(admin, { start: at("10:00") });
     await expect(
@@ -363,7 +362,7 @@ describe("reschedule_viewing", () => {
     ).toBe("INVALID_STATE");
   });
 
-  it("TEST-057: two parallel moves into one slot: one wins, no deadlock", async () => {
+  it("two parallel moves into one slot: one wins, no deadlock", async () => {
     const a = await mustBook(admin, { start: at("09:00") });
     const b = await mustBook(admin, {
       agent: ids.priyaA,
@@ -418,7 +417,7 @@ describe("cancel_viewing", () => {
     expect(await codeOf(adminB.rpc("cancel_viewing", { p_id: id }))).toBe(
       "NOT_FOUND",
     );
-    // TEST-011: another agency cannot move it either, and learns nothing.
+    // Another agency cannot move it either, and learns nothing.
     expect(
       await codeOf(
         adminB.rpc("reschedule_viewing", {
@@ -448,7 +447,7 @@ describe("cancel_viewing", () => {
   });
 });
 
-describe("TEST-070/071: audit trail", () => {
+describe("audit trail", () => {
   it("every change writes one row with who, what changed, and masked contact details", async () => {
     const id = await mustBook(tom, {
       start: at("10:00"),

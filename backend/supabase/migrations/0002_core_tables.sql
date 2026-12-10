@@ -1,6 +1,4 @@
--- 0002 · Agencies, profiles, working hours, properties, settings.
--- Every child row carries agency_id. Composite FKs (agency_id, x_id) make it
--- impossible to link rows from two different agencies.
+-- Composite FKs on (agency_id, x_id) stop rows linking across agencies.
 
 create table public.agencies (
   id         uuid primary key default gen_random_uuid(),
@@ -20,8 +18,7 @@ create table public.profiles (
   unique (agency_id, id)
 );
 
--- Agent working hours in London wall-clock time (DST-safe: converted per date).
--- weekday is ISO: Monday = 1 ... Sunday = 7. One block per agent per day.
+-- London wall-clock hours; weekday is ISO (Mon = 1 ... Sun = 7).
 create table public.working_hours (
   id          uuid primary key default gen_random_uuid(),
   agency_id   uuid not null,

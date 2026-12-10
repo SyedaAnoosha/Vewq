@@ -1,13 +1,4 @@
--- 0014 · Travel time: urban average speed plus a fixed door-to-door buffer, to the minute.
---
---   minutes = ceil( haversine_km / 28 km/h * 60  +  8 )
---
--- 28 km/h is a realistic UK town average including traffic lights. The 8 minutes cover
--- parking, walking to the door and a little contingency. Rounding up to the whole minute
--- (not to 5 as in 0007) keeps the number honest and easy to check by hand:
---   0 km -> 8 min, 6 km -> 21 min, 12.4 km -> 35 min.
--- Speed and buffer stay settings in app_settings, so an agency can tune them.
--- Every booking (check_slot) and every suggestion use this one function.
+-- Travel time: 28 km/h town average plus 8 min buffer, rounded up to the minute.
 
 alter table public.app_settings alter column travel_speed_kmh  set default 28;
 alter table public.app_settings alter column travel_buffer_min set default 8;

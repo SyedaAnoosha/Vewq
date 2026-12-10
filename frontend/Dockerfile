@@ -1,5 +1,4 @@
-# Vewq web app — multi-stage build producing Next.js standalone output.
-# No keys are baked in: they are read from the `secrets` volume at container start.
+# Multi-stage standalone build; secrets are read at start, never baked in.
 FROM node:24-alpine AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./

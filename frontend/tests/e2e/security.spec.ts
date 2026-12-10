@@ -1,4 +1,3 @@
-// TEST-093 headers + cookies · TEST-094 stored XSS · TEST-095 no secrets in the client bundle.
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { test, expect, type Page } from "@playwright/test";
@@ -20,7 +19,7 @@ function stackSecrets(): Record<string, string> {
   return out;
 }
 
-test.describe("TEST-093 headers and cookies", () => {
+test.describe("headers and cookies", () => {
   for (const path of ["/login", "/v/some-link-that-does-not-exist-000000000000"]) {
     test(`security headers on ${path}`, async ({ request }) => {
       const res = await request.get(path);
@@ -45,7 +44,7 @@ test.describe("TEST-093 headers and cookies", () => {
   });
 });
 
-test.describe("TEST-094 applicant name is shown as text, never run as HTML", () => {
+test.describe("applicant name is shown as text, never run as HTML", () => {
   const XSS = `<img src=x onerror="window.__xss=1">`;
 
   test("in the booking result, viewing page, diary and audit log", async ({ page }, info) => {
@@ -86,7 +85,7 @@ test.describe("TEST-094 applicant name is shown as text, never run as HTML", () 
   });
 });
 
-test("TEST-095 the browser bundle holds no server secret", async ({ page, request }) => {
+test("the browser bundle holds no server secret", async ({ page, request }) => {
   const s = stackSecrets();
   const secrets = Object.entries(s).filter(
     ([k, v]) => v.length >= 16 && k !== "ANON_KEY" && /KEY|SECRET|PASSWORD/.test(k),

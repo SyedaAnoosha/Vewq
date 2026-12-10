@@ -2,8 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import type { ViewingStatus } from "@/components/StatusMark";
 
-// All reads run as the signed-in user: RLS decides what comes back
-// (admin = whole agency, agent = own diary only, landlord = nothing here).
+// Reads run as the signed-in user, so RLS decides what comes back.
 
 export type DiaryViewing = {
   id: string;
@@ -34,7 +33,7 @@ export async function viewingsBetween(
 
 export type Agent = { id: string; full_name: string };
 
-/** Agents the user may book for: every active agent for admins, only themself for agents. */
+/** Agents the user may book for (admins: all active; agents: themselves). */
 export async function bookableAgents(profile: { id: string; role: string }): Promise<Agent[]> {
   const supabase = await createClient();
   let query = supabase

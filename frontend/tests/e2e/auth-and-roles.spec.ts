@@ -72,9 +72,7 @@ test("sign out ends the session", async ({ page }) => {
   await expect(page).toHaveURL(/\/login/);
 });
 
-// ── Spec §3 required test, frontend layer: agency A typing agency B's URLs ──────────
-// (API and direct-DB layers: backend/tests/isolation.test.ts, backend/scripts/demo-isolation.sh)
-test.describe("cross-agency URLs (TEST-010, frontend)", () => {
+test.describe("cross-agency URLs", () => {
   const KESTREL_PROPERTY = "b4000000-0000-4000-8000-000000000001"; // KH-201, 19 Heron Street
 
   test("Harbour admin cannot open a Kestrel property or viewing", async ({ page }) => {
@@ -106,8 +104,7 @@ test.describe("cross-agency URLs (TEST-010, frontend)", () => {
   });
 });
 
-// ── Spec §2.3 / §11: landlord cannot change viewings, through the UI ─────────────────
-test.describe("landlord is read-only (TEST-005, frontend)", () => {
+test.describe("landlord is read-only", () => {
   test("no booking form, no move page, no action buttons", async ({ page }) => {
     const felix = seededViewingId("Felix Moore"); // HB-102, Margaret's property
     await login(page, "margaret@landlord.example.test");
@@ -132,7 +129,6 @@ test.describe("landlord is read-only (TEST-005, frontend)", () => {
   });
 });
 
-// ── Spec §2.1: admin sees all agency agents ───────────────────────────────────────
 test("admin sees the agency's agents; agents and landlords get 404", async ({ page }) => {
   await login(page, "admin@harbour.example.test");
   await expect(page).toHaveURL(/\/calendar/);
@@ -152,7 +148,6 @@ for (const email of ["tom@harbour.example.test", "margaret@landlord.example.test
   });
 }
 
-// Admin filters: one agent's diary, and the audit log by action.
 test("admin filters the diary by agent and the audit log by action", async ({ page }) => {
   await login(page, "admin@harbour.example.test");
   await expect(page).toHaveURL(/\/calendar\?view=week/); // admins land on the week

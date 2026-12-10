@@ -4,7 +4,7 @@ import { dayLabel, londonDate, londonTime } from "@/lib/time";
 import { StatusMark } from "@/components/StatusMark";
 import styles from "@/app/(staff)/page.module.css";
 
-/** Day-by-day list. The phone view of the diary, and the full list on any screen. */
+/** Day-by-day diary list (also the phone view). */
 export function AgendaList({
   days,
   rows,

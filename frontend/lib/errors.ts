@@ -1,5 +1,4 @@
-// Stable error codes returned by the booking functions (book/reschedule/cancel_viewing),
-// mapped to the words a user sees. Unknown codes fall back to a generic message.
+// Booking function error codes mapped to user-facing messages.
 
 export const ERROR_CODES = [
   "SLOT_TAKEN_AGENT",

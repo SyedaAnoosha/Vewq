@@ -1,17 +1,5 @@
--- 0013 · Smart suggestions, scored, each with a short human reason.
---
--- Same safety as 0010: every candidate must pass app.check_slot(), the exact check a real
--- booking runs (working hours, property hours, overlaps, travel from the previous viewing
--- and to the next one). Only the ORDER changes: candidates are scored, not just sorted.
---
---   score = 100
---         - 3   per hour after 09:00 (UK time)          prefer earlier in the day
---         - 1.5 per minute of travel before and after   prefer short trips
---         - 4   per viewing the agent already has that day   share the work
---         + 8   if the previous viewing is under 15 min away  cluster the day
---
--- Returns the best 3, never two at the same start. First pass: one per agent (variety).
--- If there are fewer than 3 agents, a second pass allows the same agent again, an hour apart.
+-- Scored suggestions: pass 1 is one per agent, pass 2 allows repeats an hour apart.
+-- score = 100 - 3*hours after 09:00 - 1.5*travel min - 4*day load + 8 if prev < 15 min
 
 drop function if exists public.suggest_slots(uuid, date, uuid);
 

@@ -1,6 +1,4 @@
-# Vewq API gateway: one URL (http://localhost:8000) in front of the Supabase services.
-# Same paths as Supabase's own gateway, so supabase-js works unchanged.
-# Auth, REST and Realtime each verify the JWT themselves; the gateway only routes.
+# One URL in front of the Supabase services, using Supabase's own paths.
 {
 	admin off
 	auto_https off

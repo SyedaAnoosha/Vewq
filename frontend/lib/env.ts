@@ -8,14 +8,14 @@ function required(name: string): string {
 }
 
 export const serverEnv = {
-  // Where server code reaches Supabase (Docker network in compose, localhost in `npm run dev`).
+  // Where server code reaches Supabase (Docker network or localhost).
   get supabaseUrl() {
     return process.env.SUPABASE_INTERNAL_URL ?? required("NEXT_PUBLIC_SUPABASE_URL");
   },
   get anonKey() {
     return required("SUPABASE_ANON_KEY");
   },
-  // Server-only. Used for applicant magic links (lib/supabase/service.ts) and nothing else.
+  // Server-only; used for applicant magic links and nothing else.
   get serviceRoleKey() {
     return required("SUPABASE_SERVICE_ROLE_KEY");
   },

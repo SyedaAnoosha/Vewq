@@ -14,7 +14,7 @@ beforeAll(async () => {
 });
 
 describe("agent", () => {
-  it("TEST-002: sees only their own diary", async () => {
+  it("sees only their own diary", async () => {
     const { data, error } = await agent.from("viewings").select("agent_id");
     expect(error).toBeNull();
     expect(data!.length).toBeGreaterThan(0);
@@ -85,7 +85,7 @@ describe("admin", () => {
   });
 });
 
-describe("no direct writes for anyone (TEST-004, TEST-016)", () => {
+describe("no direct writes for anyone", () => {
   it("cannot insert, update or delete viewings directly", async () => {
     for (const client of [admin, agent, landlord]) {
       const ins = await client.from("viewings").insert({
@@ -101,7 +101,7 @@ describe("no direct writes for anyone (TEST-004, TEST-016)", () => {
     }
   });
 
-  it("TEST-016: nobody can change their own role or agency", async () => {
+  it("nobody can change their own role or agency", async () => {
     for (const client of [agent, landlord]) {
       const { error } = await client.from("profiles").update({ role: "admin" }).eq("id", ids.tomA);
       expect(error?.code).toBe("42501");

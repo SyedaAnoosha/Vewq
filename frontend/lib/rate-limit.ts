@@ -1,7 +1,6 @@
 import "server-only";
 
-// Small in-memory limiter for the public applicant pages (one web container).
-// Sliding window per key: at most `limit` hits per `windowMs`.
+// In-memory sliding-window limiter for applicant pages (one container).
 const hits = new Map<string, number[]>();
 
 export function rateLimited(

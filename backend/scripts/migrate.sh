@@ -1,7 +1,5 @@
 #!/bin/sh
-# Apply SQL migrations in order, then run the (idempotent) seed.
-# Runs inside the `migrate` container on every `docker compose up`.
-# A migration that already ran is skipped, so running twice is a no-op.
+# Apply new SQL migrations in order, then run the idempotent seed.
 set -eu
 
 # Secrets come from the `secrets` service volume.
@@ -41,7 +39,7 @@ for file in "$MIGRATIONS_DIR"/*.sql; do
     continue
   fi
   echo "migrate: applying $version"
-  # One transaction per file: the file and its bookkeeping row commit together or not at all.
+  # The file and its bookkeeping row commit together or not at all.
   psql_run --single-transaction \
     -f "$file" \
     -c "insert into ops.schema_migrations (version) values ('$version')"
@@ -60,8 +58,7 @@ for file in "$SEED_DIR"/*.sql; do
   psql_run --single-transaction -f "$file"
 done
 
-# Fresh tables have no planner statistics until autovacuum gets round to them
-# (minutes later). Without them the first bookings got slow plans and timed out.
+# Fresh tables have no planner stats; without them early bookings time out.
 psql_run <<'SQL'
 select format('analyze %I.%I', schemaname, tablename) from pg_tables where schemaname = 'public' \gexec
 SQL

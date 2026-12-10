@@ -2,8 +2,7 @@ import "server-only";
 import { createClient } from "@/lib/supabase/server";
 import { londonDateTime } from "@/lib/time";
 
-// Audit history, read as the signed-in user. RLS returns rows to agency admins only,
-// so anyone else simply gets an empty list.
+// Read as the signed-in user; RLS returns rows to agency admins only.
 
 type Raw = {
   id: number;
@@ -21,7 +20,7 @@ export type Change = { field: string; from: string | null; to: string | null };
 export type AuditEntry = {
   id: number;
   viewingId: string;
-  /** False when the viewing row is gone (removed by a test or a reset); the audit row stays. */
+  /** False when the viewing row is gone; the audit row stays. */
   viewingExists: boolean;
   action: string;
   actionLabel: string;
@@ -38,7 +37,7 @@ const ACTION_LABEL: Record<string, string> = {
   updated: "Updated",
 };
 
-// Order and wording of the fields we show. ends_at is left out: it always follows starts_at.
+// Fields shown, in order (ends_at is left out: it follows starts_at).
 const FIELDS: [key: string, label: string][] = [
   ["starts_at", "Time"],
   ["agent_id", "Agent"],
@@ -97,7 +96,7 @@ export async function auditEntries(opts: AuditFilter = {}): Promise<AuditEntry[]
   const { data } = await q;
   const rows = (data ?? []) as Raw[];
 
-  // Resolve ids to names in two small queries (audit_log has no foreign keys to embed).
+  // Resolve ids to names (audit_log has no foreign keys to embed).
   const people = new Set<string>();
   const props = new Set<string>();
   for (const r of rows) {

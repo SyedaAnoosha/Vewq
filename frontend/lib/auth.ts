@@ -14,10 +14,7 @@ export type Profile = {
   agencyName: string;
 };
 
-/**
- * The signed-in user's profile, or null. Role and agency come from the `profiles`
- * table (read under RLS), never from anything the browser sends. Cached per request.
- */
+/** Signed-in user's profile from `profiles` (never the browser), or null. */
 export const getProfile = cache(async (): Promise<Profile | null> => {
   const supabase = await createClient();
   const {

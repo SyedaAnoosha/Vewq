@@ -86,7 +86,7 @@ describe("londonWhen with an end time", () => {
   });
 });
 
-describe("TEST-033 clock-change edge cases", () => {
+describe("clock-change edge cases", () => {
   it("01:30 on 28 Mar 2027 does not exist (clocks jump 01:00 -> 02:00)", () => {
     expect(londonToUtc("2027-03-28", "01:30")).toBeNull();
     expect(londonToUtc("2027-03-28", "02:00")).toBe("2027-03-28T01:00:00.000Z");

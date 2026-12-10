@@ -3,9 +3,7 @@
 import { FormAlert } from "@/components/ui/FormAlert";
 import ui from "@/components/ui/ui.module.css";
 
-// Unexpected failure on a staff page. No technical details are shown to the user.
-// "Try again" does a full reload, not reset(): the common cause is a page left open
-// across a new deploy, whose old form actions no longer exist on the server.
+// Full reload, not reset(): a page open across a deploy has stale actions.
 export default function StaffError() {
   return (
     <div style={{ display: "grid", gap: 16, maxWidth: 560 }}>

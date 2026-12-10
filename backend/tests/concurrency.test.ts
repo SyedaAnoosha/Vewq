@@ -1,6 +1,4 @@
-// TEST-050 · "Double click" attack: 20 people book the same slot at the same moment.
-// Exactly one may win. Every request is a separate HTTP call through the gateway to
-// PostgREST, so each runs on its own database connection: real concurrency.
+// Each request is its own HTTP call, so its own DB connection: real concurrency.
 import { describe, it, expect, beforeAll, afterAll, afterEach } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type pg from "pg";
@@ -46,7 +44,7 @@ async function race(slot: { p_property: string; p_agent: string; p_starts_at: st
   );
 }
 
-describe("TEST-050: 20 simultaneous bookings for one slot", () => {
+describe("20 simultaneous bookings for one slot", () => {
   it(`exactly 1 succeeds and 19 get SLOT_TAKEN, ${RUNS} runs in a row`, async () => {
     for (let run = 1; run <= RUNS; run++) {
       const results = await race({ p_property: ids.propertyA1, p_agent: ids.tomA, p_starts_at: SLOT });

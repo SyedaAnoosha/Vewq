@@ -1,4 +1,4 @@
-// Diary, booking, suggestions, move and cancel through the real UI (TEST-020…024, TEST-003).
+// Diary, booking, suggestions, move and cancel through the real UI.
 import { test, expect } from "@playwright/test";
 import { bookViaForm, clearDays, login, testDays, uniqueEmail } from "./helpers";
 
@@ -80,7 +80,7 @@ test("suggestions: find the best 3 and book one in one click", async ({ page }, 
 
   const picks = page.getByRole("button", { name: /^Book \d\d:\d\d$/ });
   await expect(picks).toHaveCount(3);
-  // Each suggestion names the agent, the time and the property (spec 5.3).
+  // Each suggestion names the agent, the time and the property.
   const cards = page.getByRole("listitem").filter({ has: picks });
   await expect(cards).toHaveCount(3);
   for (const card of await cards.all()) {
@@ -120,7 +120,7 @@ test("move and cancel from the viewing page", async ({ page }, info) => {
   await expect(page.getByText(/Moved by Grace|Moved by/).first()).toBeVisible();
 });
 
-test("TEST-003: an agent cannot open another agent's viewing", async ({ page, browser }, info) => {
+test("an agent cannot open another agent's viewing", async ({ page, browser }, info) => {
   const [, , , day] = testDays(info);
   await login(page, "admin@harbour.example.test");
   await bookViaForm(page, {
@@ -158,7 +158,6 @@ test("an agent books only for themself", async ({ page }, info) => {
   await expect(page.getByLabel("Agent")).toHaveAttribute("readonly", "");
 });
 
-// TEST-026 · empty and "nothing possible" states say so plainly instead of showing a blank.
 test("empty states: a free day and a day with no free times", async ({ page }, info) => {
   const [day] = testDays(info);
   await login(page, "admin@harbour.example.test");

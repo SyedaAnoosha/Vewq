@@ -1,7 +1,7 @@
 import type { Change } from "@/lib/data/audit";
 import styles from "./viewing.module.css";
 
-/** "Time: Mon 4 Jan 10:00 → Mon 4 Jan 11:00". Old values are struck through for sighted users. */
+/** Field changes, old value struck through. */
 export function ChangeList({ changes }: { changes: Change[] }) {
   if (changes.length === 0) return null;
   return (

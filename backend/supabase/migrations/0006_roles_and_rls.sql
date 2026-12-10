@@ -1,14 +1,6 @@
--- 0006 · Who am I, and what may I read.
---
--- Role and agency always come from the `profiles` table (never from the JWT payload,
--- which a user could influence). Unknown or inactive users get NULL, and every policy
--- compares against these helpers, so NULL means "see nothing": deny by default.
---
--- App roles still get NO insert/update/delete on any table. All writes will go through
--- SECURITY DEFINER functions that check role and agency first.
+-- Role and agency come from profiles, never the JWT. NULL means see nothing.
 
--- ── Helpers ─────────────────────────────────────────────────────────────
--- SECURITY DEFINER so they can read profiles without recursing through its own policy.
+-- SECURITY DEFINER so they can read profiles without recursing into its policy.
 create function app.my_agency_id() returns uuid
 language sql stable security definer
 set search_path = public, pg_temp
@@ -23,7 +15,7 @@ as $$
   select role from public.profiles where id = auth.uid() and active
 $$;
 
--- Policies run as the caller, so the caller needs to reach these two helpers (and nothing else in app).
+-- Policies run as the caller, so it needs these two helpers.
 grant usage on schema app to authenticated;
 grant execute on function app.my_agency_id() to authenticated;
 grant execute on function app.my_role() to authenticated;
@@ -62,8 +54,7 @@ using (
   )
 );
 
--- Viewings (contain applicant personal data): admin sees the agency; an agent sees only
--- their own diary. Landlords get no table access; they use landlord_viewings() below.
+-- Viewings: admin sees the agency, an agent only their own diary.
 create policy viewings_read on public.viewings for select to authenticated
 using (
   agency_id = app.my_agency_id()

@@ -13,10 +13,7 @@ export async function login(page: Page, email: string) {
   await expect(page).not.toHaveURL(/\/login/, { timeout: 15_000 });
 }
 
-/**
- * Test-only weekdays in Feb 2027 (GMT, so UK time = UTC). Desktop and phone runs use
- * different weeks so they never touch each other's data.
- */
+/** Feb 2027 test days (UK time = UTC); desktop and phone use different weeks. */
 export function testDays(info: TestInfo) {
   const week =
     info.project.name === "phone"
@@ -47,7 +44,7 @@ export function clearDays(days: string[]) {
   );
 }
 
-/** Run one read-only SQL query in the DB container and return the first column of the first row. */
+/** Run a read-only SQL query in the DB container; returns the first value. */
 export function sqlValue(query: string): string {
   return execFileSync(
     "docker",

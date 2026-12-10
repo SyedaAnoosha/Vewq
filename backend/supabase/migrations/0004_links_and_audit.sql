@@ -1,6 +1,6 @@
--- 0004 · Applicant magic links and the audit log (tables only; the audit trigger comes later).
+-- Applicant magic links and the audit log (tables only).
 
--- Only the SHA-256 hash of a link token is stored. The raw token exists only in the email.
+-- Only the SHA-256 hash of a link token is stored, never the raw token.
 create table public.magic_links (
   id           uuid primary key default gen_random_uuid(),
   agency_id    uuid not null,

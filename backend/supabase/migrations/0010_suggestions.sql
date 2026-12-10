@@ -1,12 +1,4 @@
--- 0010 · Suggestions: the best 3 (agent, start time) pairs for a property on a day.
---
--- Every candidate passes the same app.check_slot used by booking (hours, property
--- window, overlaps, travel gap). Read-only and lock-free: book_viewing re-checks under
--- its locks, so a suggestion that went stale in the meantime is simply refused.
---
--- Ranking: earliest start, then least travel (before + after), then the agent
--- with fewest viewings that day, then name. Never two picks at the same start, and at
--- most one pick per agent per 60 minutes, so the three options are really different.
+-- Best 3 (agent, start) pairs for a property on a day; booking re-checks them.
 
 create function public.suggest_slots(
   p_property uuid,
@@ -90,8 +82,7 @@ begin
   loop
     clash := false;
     for i in 1 .. coalesce(array_length(taken_agents, 1), 0) loop
-      -- One property hosts one viewing at a time, so never offer the same start twice;
-      -- and the same agent only once per hour.
+      -- Never the same start twice, and each agent at most once per hour.
       if taken_starts[i] = c.s
          or (taken_agents[i] = c.id and abs(extract(epoch from c.s - taken_starts[i])) < 3600) then
         clash := true;

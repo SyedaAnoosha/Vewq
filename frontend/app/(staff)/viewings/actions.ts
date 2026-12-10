@@ -9,8 +9,7 @@ import { messageFor } from "@/lib/errors";
 import { londonToUtc } from "@/lib/time";
 import { issueAndSendLink } from "@/lib/viewing-links";
 
-// Server actions for staff. They validate input for friendly messages, but the real
-// checks (role, agency, hours, clashes, travel) happen inside the database functions.
+// Inputs are checked here for friendly messages; the DB enforces the rules.
 
 export type Suggestion = {
   agent_id: string;
@@ -21,7 +20,7 @@ export type Suggestion = {
   travel_after: number | null;
   day_load: number;
   score: number;
-  /** Why this option ranks where it does, e.g. "10 min from HB-102 · light day (1 booked)". */
+  /** Why this option ranks where it does. */
   reason: string;
 };
 
@@ -78,13 +77,13 @@ async function suggestFor(property: string, date: string, agent: string | null) 
   return (data ?? []) as Suggestion[];
 }
 
-/** One form, three buttons: "Find best times", a suggestion's "Book", or "Book viewing". */
+/** One form with three submit buttons: find times, book a suggestion, book. */
 export async function bookingAction(_prev: BookingState, form: FormData): Promise<BookingState> {
   const profile = await requireProfile(["admin", "agent"]);
   const intent = get(form, "intent");
   const property = get(form, "property");
   const date = get(form, "date");
-  // Agents always book for themselves, whatever the form says (the DB enforces it too).
+  // Agents always book for themselves (the DB enforces it too).
   const agentField = profile.role === "agent" ? profile.id : get(form, "agent");
 
   if (!uuid.safeParse(property).success) return { fieldErrors: { property: "Choose a property." } };
@@ -99,7 +98,7 @@ export async function bookingAction(_prev: BookingState, form: FormData): Promis
     return { suggestions, suggestedFor: date, suggestedProperty: property };
   }
 
-  // Which slot: a picked suggestion ("agentId|iso") or the manual agent + time fields.
+  // Slot: a picked suggestion ("agentId|iso") or the manual fields.
   let agent = agentField;
   let startsAt: string | null;
   if (intent.startsWith("pick:")) {

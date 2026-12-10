@@ -1,7 +1,6 @@
 import styles from "./applicant.module.css";
 
-// One answer for every bad link: unknown, edited, expired, used up, moved or cancelled.
-// It never says which, so a guessed link learns nothing.
+// One answer for every bad link, so a guessed link learns nothing.
 export default function LinkNotFound() {
   return (
     <main className={styles.page}>

@@ -4,8 +4,7 @@ import type { DiaryViewing } from "@/lib/data/viewings";
 import { londonMinutes, londonTime } from "@/lib/time";
 import styles from "./calendar.module.css";
 
-// Grid window in London wall-clock time. Blocks are placed by London minutes, so a
-// 10:00 viewing sits on the 10:00 line on both sides of a clock change.
+// Grid window in London minutes, so times hold across clock changes.
 export const GRID_START = 8 * 60;
 export const GRID_END = 19 * 60;
 const STEP = 15;
@@ -30,11 +29,7 @@ const hhmm = (min: number) =>
 
 const rowsFrom = (min: number) => (min - GRID_START) / STEP;
 
-/**
- * Side-by-side lanes for viewings that overlap in time in one column (a week column
- * holds every agent's viewings for that day). Returns lane index and lane count per id,
- * so no viewing is ever drawn on top of another.
- */
+/** Side-by-side lanes so overlapping viewings never draw on top of each other. */
 function lanesFor(items: { id: string; starts_at: string; ends_at: string }[]) {
   const sorted = [...items].sort(
     (a, b) => Date.parse(a.starts_at) - Date.parse(b.starts_at) || a.id.localeCompare(b.id),
@@ -128,10 +123,7 @@ export function DiaryGrid({
         });
         const outside = c.items.length - inside.length;
         const lanes = lanesFor(inside);
-        // Spans of every drawn block in London minutes, cancelled ones too
-        // (they are still shown). A "+ Book" slot is hidden if its 30 min
-        // overlap any block, so it never sits under one (axe target-size).
-        // A cancelled time can still be booked from "New viewing".
+        // Hide "+ Book" slots that overlap any drawn block (axe target-size).
         const busy = c.items
           .map((v) => {
             const s = londonMinutes(v.starts_at);

@@ -45,8 +45,7 @@ export function BookingForm({
   const [state, action, isPending] = useActionState<BookingState, FormData>(bookingAction, {});
   const [, startTransition] = useTransition();
 
-  // Submit by hand so React does not clear the form after "Find best times":
-  // the applicant details stay filled in while the user picks a suggestion.
+  // Submit by hand so React keeps the form filled after "Find best times".
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;

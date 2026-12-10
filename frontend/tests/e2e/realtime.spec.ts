@@ -1,4 +1,3 @@
-// TEST-025 · Two windows: a booking made in one appears in the other without reloading.
 import { test, expect } from "@playwright/test";
 import { bookViaForm, clearDays, login, testDays, uniqueEmail } from "./helpers";
 

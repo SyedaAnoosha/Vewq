@@ -1,5 +1,4 @@
--- 0003 · Viewings. The database itself refuses double bookings:
--- two exclusion constraints stop overlapping slots per agent and per property.
+-- Exclusion constraints below block double bookings per agent and property.
 
 create table public.viewings (
   id              uuid primary key default gen_random_uuid(),

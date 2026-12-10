@@ -8,8 +8,7 @@ import { hashToken, newToken } from "@/lib/magic-link";
 import { sendViewingLink } from "@/lib/mail";
 import { linkHash, service } from "./link";
 
-// Applicant actions. The token in the URL is the only key: every call acts on the one
-// viewing that token belongs to, whatever else the form sends.
+// The URL token is the only key: each call acts on that token's viewing.
 
 export type ApplicantState = { error?: string };
 

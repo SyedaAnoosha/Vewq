@@ -1,10 +1,4 @@
-// Creates the stack's secrets on first `docker compose up`, inside a Docker volume.
-// Nothing secret is ever written to the repo. Runs in the `secrets` service.
-//
-//   node gen-secrets.mjs <dir>                 create secrets in <dir> if missing
-//   node gen-secrets.mjs <dir> --frontend-env  print a frontend/.env.local for `npm run dev`
-//
-// `docker compose down -v` deletes the volume (and the database); the next `up` makes new ones.
+// Creates the stack's secrets in a Docker volume, never in the repo.
 import { randomBytes, createHmac } from "node:crypto";
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";

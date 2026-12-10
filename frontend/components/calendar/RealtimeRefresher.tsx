@@ -6,11 +6,7 @@ import { createBrowserClient } from "@supabase/ssr";
 import { AUTH_COOKIE_NAME } from "@/lib/constants";
 import styles from "./calendar.module.css";
 
-// Keeps the diary live. Supabase Realtime streams changes to `viewings`; the database
-// checks this user's RLS policies before sending each one, so nobody hears about rows
-// they could not read. On any change the page re-fetches on the server (router.refresh),
-// so the screen always shows what the database says, never a client-side guess.
-// If the live connection drops, it falls back to refreshing every 10 seconds.
+// Refreshes the diary on Realtime changes; polls every 10 s if the link drops.
 
 const FALLBACK_POLL_MS = 10_000;
 

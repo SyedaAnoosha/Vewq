@@ -24,7 +24,7 @@ export function LoginForm({
   const email = useRef<HTMLInputElement>(null);
   const pass = useRef<HTMLInputElement>(null);
 
-  // Demo only: fill the real form and submit it, so the normal sign-in path is used.
+  // Demo only: fill and submit the real form.
   function signInAs(address: string) {
     if (!email.current || !pass.current || !form.current) return;
     email.current.value = address;

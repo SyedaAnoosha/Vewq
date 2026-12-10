@@ -6,7 +6,7 @@ import { getProfile, homeFor } from "@/lib/auth";
 
 export type LoginState = { error?: string; email?: string };
 
-/** Only same-site paths are allowed as a post-login destination (no open redirect). */
+/** Only same-site paths are allowed after login (no open redirect). */
 function safeNext(value: FormDataEntryValue | null): string | null {
   const next = typeof value === "string" ? value : "";
   return next.startsWith("/") && !next.startsWith("//") ? next : null;

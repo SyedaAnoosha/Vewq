@@ -1,8 +1,7 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 
-// A link token is 32 random bytes, base64url: 43 characters. Only its SHA-256 hash is
-// stored in the database; the raw token exists only in the applicant's email.
+// Token: 32 random bytes, base64url. Only its SHA-256 hash is stored.
 
 export function newToken(): string {
   return randomBytes(32).toString("base64url");

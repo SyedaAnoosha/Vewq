@@ -54,7 +54,7 @@ export function londonDateTime(iso: string): string {
   return formatInTimeZone(iso, TIME_ZONE, "d MMM yyyy, HH:mm");
 }
 
-/** One London day as UTC instants [from, to). 23 or 25 hours long on clock-change days. */
+/** One London day as UTC instants [from, to); may be 23 or 25 hours. */
 export function londonDay(date: string) {
   return {
     from: fromZonedTime(`${date}T00:00:00`, TIME_ZONE),
@@ -64,18 +64,14 @@ export function londonDay(date: string) {
   };
 }
 
-/**
- * London wall-clock date + time -> UTC ISO string. Returns null for a time that does
- * not exist (e.g. 01:30 on the day clocks go forward) or for malformed input.
- */
+/** London date + time -> UTC ISO; null for skipped or malformed times. */
 export function londonToUtc(date: string, time: string): string | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !/^\d{2}:\d{2}$/.test(time)) return null;
   const instant = fromZonedTime(`${date}T${time}:00`, TIME_ZONE);
   if (Number.isNaN(instant.getTime())) return null;
   // Round trip: a skipped wall-clock time comes back different.
   if (formatInTimeZone(instant, TIME_ZONE, "yyyy-MM-dd HH:mm") !== `${date} ${time}`) return null;
-  // A repeated wall-clock time (clocks go back, 01:00–01:59 happens twice): take the
-  // first one, still in BST, so the earlier moment is never skipped.
+  // A repeated time (clocks go back): take the earlier, BST one.
   const hourBefore = new Date(instant.getTime() - 3_600_000);
   if (formatInTimeZone(hourBefore, TIME_ZONE, "yyyy-MM-dd HH:mm") === `${date} ${time}`) {
     return hourBefore.toISOString();
@@ -99,7 +95,7 @@ export function longDayLabel(date: string): string {
   return format(parseISO(date), "EEEE d MMMM yyyy");
 }
 
-/** "Wed 10 Feb 2027, 14:30 GMT" in London time; with an end: "Wed 10 Feb 2027, 14:30–15:00 GMT". */
+/** "Wed 10 Feb 2027, 14:30 GMT", or "14:30–15:00 GMT" with an end. */
 export function londonWhen(iso: string, endIso?: string): string {
   const end = endIso ? `–${formatInTimeZone(endIso, TIME_ZONE, "HH:mm")}` : "";
   return `${formatInTimeZone(iso, TIME_ZONE, "EEE d MMM yyyy, HH:mm")}${end} ${zoneLabel(iso)}`;

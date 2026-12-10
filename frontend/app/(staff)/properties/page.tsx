@@ -37,8 +37,7 @@ export default async function PropertiesPage() {
     .order("ref_code");
   const properties = (data ?? []) as unknown as Property[];
 
-  // Landlords never read the viewings table; this function returns a safe projection
-  // (no applicant name, email or phone) for their own properties only.
+  // Landlords get a safe projection with no applicant contact details.
   let upcoming: LandlordViewing[] = [];
   if (profile.role === "landlord") {
     const now = new Date();

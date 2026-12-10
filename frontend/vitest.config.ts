@@ -5,7 +5,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": fileURLToPath(new URL(".", import.meta.url)),
-      // Server-only modules are tested directly; the guard package only matters in Next.
+      // Stub the server-only guard; it only matters inside Next.
       "server-only": fileURLToPath(new URL("./tests/unit/stubs/server-only.ts", import.meta.url)),
     },
   },

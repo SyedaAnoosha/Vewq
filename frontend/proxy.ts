@@ -2,10 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { AUTH_COOKIE_NAME } from "@/lib/constants";
 
-// Runs before every page request: refreshes the Supabase session cookie and sends
-// signed-out visitors to /login. This is a convenience gate only; every page also
-// checks the profile (lib/auth.ts) and the database enforces access with RLS.
-// /v/... are applicant magic-link pages: no account, the link itself is the key.
+// Refreshes the session and sends signed-out visitors to /login.
 const PUBLIC_PATHS = ["/login", "/api/health", "/v"];
 
 export async function proxy(request: NextRequest) {

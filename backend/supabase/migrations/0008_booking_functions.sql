@@ -1,16 +1,6 @@
--- 0008 · The only way to write a viewing: book, reschedule, cancel.
---
--- Each function is SECURITY DEFINER (app roles have no write grants at all) and:
---   1. works out the caller's role and agency from `profiles` (never from input),
---   2. treats anything outside the caller's scope as NOT_FOUND (no hint it exists),
---   3. takes transaction-level advisory locks, agent first then property, so two
---      bookings for the same agent or property run one after the other,
---   4. re-checks every rule with app.check_slot under those locks,
---   5. returns jsonb {ok, id} or {ok:false, code} instead of raising, so the API
---      answers 200 with a stable code the UI can map to a message.
--- The exclusion constraints from 0003 stay as the last line of defence.
+-- The only way to write a viewing. Returns {ok, id} or {ok:false, code}.
 
--- Lock order is always: viewing row (if any) -> agent -> property. Same order everywhere = no deadlocks.
+-- Lock order is always viewing row -> agent -> property, so no deadlocks.
 create function app.lock_slot(p_agent uuid, p_property uuid) returns void
 language sql volatile
 as $$
@@ -110,10 +100,7 @@ end;
 $$;
 
 -- ── reschedule_viewing ──────────────────────────────────────────────────
--- Moves a viewing to a new start (and optionally a new agent). Keeps the id.
--- A move always resets the status to 'booked' (the applicant must confirm again)
--- and revokes the applicant's old links. p_version, if given, must match the
--- version the caller saw, so a move based on stale data is refused.
+-- A move resets status to 'booked' and revokes old links; stale p_version is refused.
 create function public.reschedule_viewing(
   p_id        uuid,
   p_starts_at timestamptz,
@@ -190,7 +177,7 @@ end;
 $$;
 
 -- ── cancel_viewing ──────────────────────────────────────────────────────
--- Cancelled is final. The slot becomes free at once (constraints ignore cancelled rows).
+-- Cancelled is final; the slot frees up at once.
 create function public.cancel_viewing(
   p_id     uuid,
   p_reason text default null

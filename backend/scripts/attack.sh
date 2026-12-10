@@ -1,8 +1,5 @@
 #!/bin/sh
-# The judges' attacks, run from outside the UI against the running stack.
-# Each line prints PASS (the attack failed) or FAIL (the attack worked).
-#   sh backend/scripts/attack.sh          (from the repo root, stack up)
-# Read-only except attack 5, which books on Fri 5 Feb 2027 and removes it again.
+# Attacks the running stack from outside the UI; PASS means the attack failed.
 set -u
 
 API=http://localhost:8000

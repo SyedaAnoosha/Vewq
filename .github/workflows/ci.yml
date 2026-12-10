@@ -1,6 +1,4 @@
 # CI: the same checks as local, on every push and pull request.
-# The full stack runs exactly as judges run it: `docker compose up`.
-# No secrets are needed: the stack generates its own on first start.
 name: CI
 
 on:
@@ -48,7 +46,7 @@ jobs:
       - name: Health check
         run: curl -fsS http://localhost:3000/api/health
 
-      - name: DB tests (isolation, roles, booking rules, audit, TEST-050 x10)
+      - name: DB tests (isolation, roles, booking rules, audit, 20-request race x10)
         working-directory: backend
         run: |
           npm ci

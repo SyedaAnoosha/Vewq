@@ -1,4 +1,3 @@
-// TEST-040…047 · suggest_slots: the best 3 (agent, time) pairs for a property on a day.
 import { describe, it, expect, beforeAll, afterAll, afterEach } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type pg from "pg";
@@ -70,7 +69,7 @@ async function expectEachBookable(list: Suggestion[], property: string) {
 }
 
 describe("suggest_slots", () => {
-  it("TEST-040: returns 3 different, bookable options, best score first, each with a reason", async () => {
+  it("returns 3 different, bookable options, best score first, each with a reason", async () => {
     const list = await suggest(admin, ids.propertyA1, TUE);
     expect(list).toHaveLength(3);
     const scores = list.map((s) => Number(s.score));
@@ -82,7 +81,7 @@ describe("suggest_slots", () => {
     await expectEachBookable(list, ids.propertyA1);
   });
 
-  it("TEST-043: score = time of day, travel, workload and a clustering bonus", async () => {
+  it("score = time of day, travel, workload and a clustering bonus", async () => {
     // Tom has one viewing at HB-104 (about 2 km from HB-101) ending 10:30.
     const { data } = await admin.rpc("book_viewing", {
       p_property: ids.propertyA4,
@@ -114,7 +113,7 @@ describe("suggest_slots", () => {
     expect(after?.reason).toMatch(/\d+ min from HB-104/);
   });
 
-  it("TEST-041: avoids busy agents and travel clashes", async () => {
+  it("avoids busy agents and travel clashes", async () => {
     // Tom is busy at HB-107 across the morning.
     for (const t of ["09:00", "09:30", "10:00", "10:30"]) {
       const { data } = await admin.rpc("book_viewing", {
@@ -137,7 +136,7 @@ describe("suggest_slots", () => {
     await expectEachBookable(list, ids.propertyA1);
   });
 
-  it("TEST-041b: refuses slots without time to travel to the agent's NEXT viewing", async () => {
+  it("refuses slots without time to travel to the agent's NEXT viewing", async () => {
     // Tom's only viewing: HB-107 at 12:00. HB-101 -> HB-107 needs `trip` minutes.
     const { data } = await admin.rpc("book_viewing", {
       p_property: ids.propertyA7,
@@ -183,21 +182,21 @@ describe("suggest_slots", () => {
     expect(res.data).toMatchObject({ ok: false, code: "TRAVEL_GAP" });
   });
 
-  it("TEST-042: respects the property's own viewing window", async () => {
+  it("respects the property's own viewing window", async () => {
     const list = await suggest(admin, ids.propertyA3, TUE);
     expect(list.length).toBeGreaterThan(0);
     expect(list.every((s) => s.starts_at >= `${TUE}T10:00:00`)).toBe(true);
   });
 
-  it("TEST-044: no working hours -> no suggestions", async () => {
+  it("no working hours -> no suggestions", async () => {
     expect(await suggest(admin, ids.propertyA1, SAT)).toEqual([]);
   });
 
-  it("TEST-045: never suggests the past", async () => {
+  it("never suggests the past", async () => {
     expect(await suggest(admin, ids.propertyA1, "2025-02-04")).toEqual([]);
   });
 
-  it("TEST-047: an agent only gets their own diary", async () => {
+  it("an agent only gets their own diary", async () => {
     const list = await suggest(tom, ids.propertyA1, TUE);
     expect(list.length).toBeGreaterThan(0);
     expect(list.every((s) => s.agent_id === ids.tomA)).toBe(true);

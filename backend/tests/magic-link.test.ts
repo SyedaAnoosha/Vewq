@@ -1,4 +1,4 @@
-// TEST-060…069 (DB level) · Applicant magic links: the "stolen link" attack.
+// Applicant magic links at the database level: the "stolen link" attack.
 import { describe, it, expect, beforeAll, afterAll, afterEach } from "vitest";
 import { createHash, randomBytes } from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -52,7 +52,7 @@ async function bookWithLink(start = at("10:00")) {
 const get = (token: string) => service.rpc("applicant_get", { p_hash_hex: hashOf(token) });
 
 describe("issuing links", () => {
-  it("TEST-060: the database stores only the SHA-256 hash, never the token", async () => {
+  it("the database stores only the SHA-256 hash, never the token", async () => {
     const { id, token } = await bookWithLink();
     const { rows } = await db.query("select encode(token_hash, 'hex') as h, expires_at from public.magic_links where viewing_id = $1", [id]);
     expect(rows).toHaveLength(1);
@@ -98,7 +98,7 @@ describe("applicant functions are for the web server only", () => {
   });
 });
 
-describe("TEST-061: a valid link shows only safe fields", () => {
+describe("a valid link shows only safe fields", () => {
   it("no ids, no email, no phone", async () => {
     const { token } = await bookWithLink();
     const { data } = await get(token);
@@ -115,7 +115,7 @@ describe("TEST-061: a valid link shows only safe fields", () => {
   });
 });
 
-describe("TEST-062…064: confirm, move, cancel", () => {
+describe("confirm, move, cancel", () => {
   it("confirm sets confirmed; confirming again is harmless", async () => {
     const { id, token } = await bookWithLink();
     expect((await service.rpc("applicant_confirm", { p_hash_hex: hashOf(token) })).data).toMatchObject({ ok: true });
@@ -171,7 +171,7 @@ describe("TEST-062…064: confirm, move, cancel", () => {
   });
 });
 
-describe("TEST-065…068: every bad link fails the same way", () => {
+describe("every bad link fails the same way", () => {
   it("expired (including exactly at the viewing start)", async () => {
     const { id, token } = await bookWithLink();
     await db.query("update public.magic_links set expires_at = now() where viewing_id = $1", [id]);
@@ -188,7 +188,7 @@ describe("TEST-065…068: every bad link fails the same way", () => {
     }
   });
 
-  it("TEST-068: dead after a staff move or a staff cancel", async () => {
+  it("dead after a staff move or a staff cancel", async () => {
     const a = await bookWithLink(at("10:00"));
     await admin.rpc("reschedule_viewing", { p_id: a.id, p_starts_at: at("11:00") });
     expect((await get(a.token)).data).toEqual({ ok: false, code: "NOT_FOUND" });
@@ -198,7 +198,7 @@ describe("TEST-065…068: every bad link fails the same way", () => {
     expect((await get(b.token)).data).toEqual({ ok: false, code: "NOT_FOUND" });
   });
 
-  it("TEST-067: a link only ever touches its own viewing", async () => {
+  it("a link only ever touches its own viewing", async () => {
     const a = await bookWithLink(at("10:00"));
     const b = await bookWithLink(at("13:00"));
     await service.rpc("applicant_cancel", { p_hash_hex: hashOf(a.token) });

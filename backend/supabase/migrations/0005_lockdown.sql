@@ -1,6 +1,4 @@
--- 0005 · Deny by default. Row Level Security is on (and forced) for every table,
--- and app roles get no direct table access. Read policies and booking functions
--- are added in later migrations, each with tests. Until then: nobody sees anything.
+-- Deny by default: force RLS on every table and revoke direct access.
 do $$
 declare t text;
 begin

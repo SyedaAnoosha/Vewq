@@ -1,16 +1,11 @@
--- 0007 · Booking rules: travel time and the single slot check every write uses.
---
--- These live in schema `app` and are NOT callable by app roles. Only the
--- SECURITY DEFINER booking functions (0008) call them, after checking who the caller is.
+-- Internal booking rules; only the SECURITY DEFINER booking functions call them.
 
--- How far ahead a viewing may be booked. A year, so the clock-change days of 2027
--- can be booked and tested.
+-- A year ahead, so next year's clock-change days can be booked.
 alter table public.app_settings
   add column booking_horizon_days int not null default 366 check (booking_horizon_days > 0);
 
 -- ── Travel time ─────────────────────────────────────────────────────────
--- Straight-line (haversine) distance at the agency's travel speed, plus a buffer,
--- rounded up to the next 5 minutes. 0 km -> 5 min, 6 km -> 20 min, 12.4 km -> 30 min.
+-- Haversine distance at travel speed plus buffer, rounded up to 5 minutes.
 create function app.travel_minutes(lat1 numeric, lng1 numeric, lat2 numeric, lng2 numeric)
 returns int
 language sql stable
@@ -28,17 +23,7 @@ as $$
 $$;
 
 -- ── Slot check ──────────────────────────────────────────────────────────
--- Returns NULL when the slot is fine, otherwise one error code:
---   INVALID_INPUT, IN_PAST, OUTSIDE_HOURS, PROPERTY_UNAVAILABLE,
---   SLOT_TAKEN_AGENT, SLOT_TAKEN_PROPERTY, TRAVEL_GAP.
--- p_ignore skips the viewing being moved, so it never clashes with itself.
---
--- Times are stored in UTC. Working hours and property windows are London wall-clock
--- times, so each check converts the proposed slot to London time for that date:
--- this is what keeps the clock-change days right.
---
--- VOLATILE on purpose: called after the booking locks are taken, it must read the
--- latest committed rows, not a snapshot from before the lock.
+-- NULL if the slot is fine, else an error code. VOLATILE to see rows after locking.
 create function app.check_slot(
   p_agent    uuid,
   p_property uuid,
@@ -63,7 +48,7 @@ begin
   if p_start is null or p_agent is null or p_property is null then
     return 'INVALID_INPUT';
   end if;
-  -- 15-minute grid. London is always a whole number of hours from UTC, so the UTC grid matches.
+  -- London is whole hours from UTC, so the UTC 15-minute grid matches.
   if extract(epoch from p_start)::bigint % (s.slot_minutes * 60) <> 0 then
     return 'INVALID_INPUT';
   end if;
@@ -133,6 +118,6 @@ begin
 end;
 $$;
 
--- New functions are executable by PUBLIC by default. These are internal: lock them down.
+-- New functions are executable by PUBLIC by default; lock these down.
 revoke all on function app.travel_minutes(numeric, numeric, numeric, numeric) from public;
 revoke all on function app.check_slot(uuid, uuid, timestamptz, uuid) from public;

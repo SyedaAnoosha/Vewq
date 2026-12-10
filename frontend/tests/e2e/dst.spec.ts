@@ -1,7 +1,4 @@
-// TEST-031/032 (UI layer) · A viewing on a UK clock-change day shows the right time for
-// every user, on desktop and phone. Read-only: uses the seeded viewings, books nothing.
-//   Sun 28 Mar 2027 (clocks go forward): Felix Moore, Tom, HB-102, 10:00 BST = 09:00 UTC
-//   Sun 31 Oct 2027 (clocks go back):    Theo Jenkins, Tom, HB-105, 10:00 GMT = 10:00 UTC
+// Read-only: uses the seeded clock-change viewings, books nothing.
 import { test, expect, type Page } from "@playwright/test";
 import { login, seededViewingId } from "./helpers";
 

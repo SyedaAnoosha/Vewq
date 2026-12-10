@@ -57,7 +57,7 @@ export default async function CalendarPage({ searchParams }: PageProps<"/calenda
 
   let columns: GridColumn[];
   if (view === "day") {
-    // One column per agent (admins see the whole team; an agent sees their own column).
+    // One column per agent.
     columns = agents.map((a) => ({
       key: a.id,
       label: a.full_name,

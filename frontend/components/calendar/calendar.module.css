@@ -271,7 +271,7 @@
   position: relative;
   height: calc(var(--row) * var(--rows) + var(--pad) * 2);
   border-left: 1px solid var(--border);
-  /* Hour lines every 4 rows, half-hour lines lighter, offset by the top padding. */
+  /* Hour lines every 4 rows, lighter half-hour lines. */
   background-image:
     repeating-linear-gradient(to bottom, var(--border) 0 1px, transparent 1px calc(var(--row) * 4)),
     repeating-linear-gradient(
@@ -379,7 +379,7 @@
   font-weight: 600;
 }
 
-/* Narrow blocks (week view) show a mark; wide ones (day view) show the word too. */
+/* Narrow blocks show a mark; wide ones show the word too. */
 .blockStatus {
   display: inline-flex;
   align-items: center;

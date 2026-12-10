@@ -8,7 +8,7 @@ import styles from "./login.module.css";
 
 export const metadata = { title: "Sign in · Vewq" };
 
-// Demo build only: the judges need these accounts (synthetic, local stack only).
+// Demo build only: synthetic accounts for the local stack.
 const DEMO: DemoAgency[] = [
   {
     agency: "Harbour & Birch Lettings",

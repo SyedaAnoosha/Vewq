@@ -1,6 +1,4 @@
-// TEST-031, TEST-032 · UK clock change. Working hours are stored as London wall-clock times, so the
-// same "10:00" must map to a different UTC instant either side of a change.
-// Tom works Sundays 10:00–16:00 (seed), so we can book on the change days themselves.
+// Tom works Sundays 10:00–16:00 (seed), so we can book on the change days.
 import { describe, it, expect, beforeAll, afterAll, afterEach } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type pg from "pg";
@@ -13,8 +11,7 @@ const MON_BST = "2027-03-29"; // Mon after spring change: Tom works 09:00–17:3
 let db: pg.Client;
 let admin: SupabaseClient;
 
-// The seed has its own viewings on these days (Felix Moore, Isla Murray, Theo Jenkins
-// with Tom at 10:00). Never clear whole days here: only remove what this file books.
+// The seed has viewings on these days: only remove what this file books.
 const MINE = "clock@example.test";
 async function removeMine() {
   await db.query(
@@ -55,7 +52,7 @@ async function stored(id: string) {
   return rows[0] as { start_local: string; end_local: string; minutes: number };
 }
 
-describe("TEST-031: spring forward (BST starts)", () => {
+describe("spring forward (BST starts)", () => {
   it("the seeded 10:00 viewing on the change day is 09:00 UTC and 30 real minutes", async () => {
     const { rows } = await db.query(
       `select id from public.viewings where applicant_name = 'Felix Moore' and agency_id = $1`,
@@ -117,7 +114,7 @@ describe("TEST-031: spring forward (BST starts)", () => {
   });
 });
 
-describe("TEST-032: fall back (GMT returns)", () => {
+describe("fall back (GMT returns)", () => {
   it("the seeded 10:00 viewing on the change day is 10:00 UTC and 30 real minutes", async () => {
     const { rows } = await db.query(
       `select id, starts_at = '${AUTUMN}T10:00:00Z'::timestamptz as utc_ok

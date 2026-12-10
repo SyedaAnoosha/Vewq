@@ -4,11 +4,7 @@ import { serverEnv } from "@/lib/env";
 import { hashToken, newToken } from "@/lib/magic-link";
 import { sendViewingLink } from "@/lib/mail";
 
-/**
- * Issue a fresh applicant link for a viewing (replacing any old one) and email it.
- * Runs as the signed-in staff member: issue_magic_link checks they may manage it.
- * Returns false if the email could not be sent (the booking itself still stands).
- */
+/** Email a fresh applicant link; false if sending failed (booking stands). */
 export async function issueAndSendLink(
   supabase: SupabaseClient,
   viewingId: string,

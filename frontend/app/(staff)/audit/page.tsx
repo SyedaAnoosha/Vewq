@@ -23,8 +23,7 @@ const ACTIONS = [
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : "");
 const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v);
 
-// Admins only. Anyone else gets the same 404 as a page that does not exist.
-// RLS also limits audit_log to the admin's own agency.
+// Admins only (others get a 404); RLS limits rows to their own agency.
 export default async function AuditPage({ searchParams }: PageProps<"/audit">) {
   const profile = await requireProfile();
   if (profile.role !== "admin") notFound();

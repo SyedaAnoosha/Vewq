@@ -1,4 +1,3 @@
-// TEST-058 · Every error code has a message; unknown codes get the generic one.
 import { describe, it, expect } from "vitest";
 import { ERROR_CODES, GENERIC_ERROR, messageFor, isErrorCode } from "@/lib/errors";
 

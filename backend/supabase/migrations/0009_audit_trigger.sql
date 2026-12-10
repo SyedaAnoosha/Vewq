@@ -1,11 +1,6 @@
--- 0009 · Audit trail. Every change to a viewing writes one audit_log row:
--- who did it, when, which fields changed (old and new values).
---
--- Only this trigger writes audit_log. App roles have SELECT (admins only, via RLS)
--- and nothing else, so nobody can edit or delete history through the API.
--- Applicant contact details are masked, so the log never holds a full email or phone.
+-- Audit trail: one audit_log row per viewing change, contact details masked.
 
--- Edits that are not a move, confirm or cancel (e.g. notes) are logged as 'updated'.
+-- Edits that are not a move, confirm or cancel are logged as 'updated'.
 alter table public.audit_log drop constraint audit_log_action_check;
 alter table public.audit_log add constraint audit_log_action_check
   check (action in ('created', 'rescheduled', 'confirmed', 'cancelled', 'updated'));
@@ -51,8 +46,7 @@ declare
   v_action text;
   k        text;
 begin
-  -- Staff act through the API (auth.uid() set). Seed/maintenance scripts are 'system'.
-  -- Applicant functions set app.actor_kind = 'applicant' themselves.
+  -- No auth.uid() means a seed or maintenance script.
   v_kind := coalesce(v_kind, case when auth.uid() is null then 'system' else 'user' end);
 
   if tg_op = 'INSERT' then

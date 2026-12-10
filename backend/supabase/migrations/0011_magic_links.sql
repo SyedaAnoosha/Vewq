@@ -1,14 +1,4 @@
--- 0011 · Applicant magic links.
---
--- The raw token (32 random bytes, base64url) exists only in the email. The database
--- keeps its SHA-256 hash. A link works for ONE viewing, until the earlier of
--- 72 hours or the viewing start, and dies when the viewing is moved or cancelled.
---
--- Staff issue links through issue_magic_link (as themselves, same scope rules as
--- booking). Applicants have no account: the web server looks the link up with the
--- service role and calls the applicant_* functions, which are granted to service_role
--- only and act only on the viewing the link belongs to. Every bad link (unknown,
--- edited, expired, revoked, malformed) gives the same answer: NOT_FOUND.
+-- Applicant magic links. Every bad link gives the same answer: NOT_FOUND.
 
 -- Hex text -> bytea, or NULL for anything that is not exactly a SHA-256 hex digest.
 create function app.hash_from_hex(p_hex text) returns bytea
@@ -218,8 +208,7 @@ end;
 $$;
 
 -- ── Applicant: move to a new time ──────────────────────────────────────
--- Same agent and property. The old link dies; p_new_hash_hex becomes the new link,
--- and the web server emails it. Returns the applicant's email for that purpose only.
+-- Same agent and property. The old link dies and p_new_hash_hex replaces it.
 create function public.applicant_reschedule(p_hash_hex text, p_starts_at timestamptz, p_new_hash_hex text)
 returns jsonb
 language plpgsql volatile security definer
@@ -274,7 +263,7 @@ exception
 end;
 $$;
 
--- Staff call issue_magic_link as themselves. Applicant functions: web server (service role) only.
+-- Applicant functions are for the service role only.
 revoke all on function public.issue_magic_link(uuid, text) from public, anon;
 grant execute on function public.issue_magic_link(uuid, text) to authenticated;
 

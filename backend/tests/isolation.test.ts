@@ -1,5 +1,4 @@
-// Tenant isolation: a user of agency A can never see or reach agency B data,
-// whatever path they try (list, direct id, filters, RPC). "Data peek" attack.
+// Agency A must never reach agency B data by any path (list, id, filter, RPC).
 import { describe, it, expect, beforeAll } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { asUser, anonClient, adminDb, ids, emails } from "./helpers/stack";
@@ -34,7 +33,7 @@ describe("tenant isolation", () => {
     }
   });
 
-  it("TEST-010: fetching an agency B viewing by id from agency A returns nothing", async () => {
+  it("fetching an agency B viewing by id from agency A returns nothing", async () => {
     const { data, error } = await adminA.from("viewings").select("*").eq("id", viewingB);
     expect(error).toBeNull();
     expect(data).toEqual([]);
@@ -67,7 +66,7 @@ describe("tenant isolation", () => {
     expect(data ?? []).toEqual([]);
   });
 
-  it("TEST-013: the database refuses a viewing that links agency A to an agency B property", async () => {
+  it("the database refuses a viewing that links agency A to an agency B property", async () => {
     const db = adminDb();
     await db.connect();
     await expect(

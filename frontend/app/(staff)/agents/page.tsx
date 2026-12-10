@@ -13,7 +13,7 @@ type Hours = { agent_id: string; weekday: number; start_local: string; end_local
 const DAY = ["", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const hhmm = (t: string) => t.slice(0, 5);
 
-/** "Mon–Fri 09:00–17:30 · Sun 10:00–16:00": consecutive days with the same hours are joined. */
+/** Joins consecutive days that share the same hours. */
 function hoursText(rows: Hours[]): string {
   const sorted = [...rows].sort((a, b) => a.weekday - b.weekday);
   const groups: { from: number; to: number; time: string }[] = [];
@@ -29,8 +29,7 @@ function hoursText(rows: Hours[]): string {
     .join(" · ");
 }
 
-// Admins only; agents and landlords get the same 404 as a page that does not exist.
-// Every read runs as the signed-in admin, so RLS keeps it to their own agency.
+// Admins only (others get a 404); RLS keeps reads to their own agency.
 export default async function AgentsPage() {
   const profile = await requireProfile();
   if (profile.role !== "admin") notFound();

@@ -1,8 +1,5 @@
 #!/bin/sh
-# Shows agency separation from outside the UI, as an attacker would try it.
-# Signed in as the Harbour & Birch admin (agency A), we ask for a Kestrel Homes
-# (agency B) property by its id: through the REST API, then straight in Postgres.
-# Run from the repo root with the stack up:  sh backend/scripts/demo-isolation.sh
+# As agency A's admin, try to read agency B's data via REST and plain SQL.
 set -eu
 
 API=http://localhost:8000

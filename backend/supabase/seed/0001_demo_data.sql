@@ -1,8 +1,4 @@
--- Demo data: two fully separate agencies. Synthetic people, addresses and emails only.
--- Idempotent: fixed ids + "on conflict do nothing", so it is safe on every `docker compose up`.
---
--- Demo password for every account: Vewq-demo-2026
--- (Only works on the local stack. Accounts exist only on the machine that runs it.)
+-- Idempotent demo data, two agencies. Every account's password: Vewq-demo-2026
 
 -- ── Agencies ────────────────────────────────────────────────────────────
 insert into public.agencies (id, name) values
@@ -30,7 +26,7 @@ insert into seed_people values
   ('b2000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000001', 'agent',    'Owen Price',      'owen@kestrel.example.test'),
   ('b3000000-0000-4000-8000-000000000001', 'b0000000-0000-4000-8000-000000000001', 'landlord', 'Harold Finch',    'harold@landlord.example.test'),
   ('b3000000-0000-4000-8000-000000000002', 'b0000000-0000-4000-8000-000000000001', 'landlord', 'Yasmin Cole',     'yasmin@landlord.example.test'),
-  -- More staff and landlords (added 8 Dec). Their viewings are listed explicitly further down.
+  -- More staff and landlords; their viewings are listed further down.
   ('a2000000-0000-4000-8000-000000000004', 'a0000000-0000-4000-8000-000000000001', 'agent',    'Megan Doyle',     'megan@harbour.example.test'),
   ('a2000000-0000-4000-8000-000000000005', 'a0000000-0000-4000-8000-000000000001', 'agent',    'Arjun Mehta',     'arjun@harbour.example.test'),
   ('a3000000-0000-4000-8000-000000000003', 'a0000000-0000-4000-8000-000000000001', 'landlord', 'Peter Lowe',      'peter@landlord.example.test'),
@@ -40,7 +36,7 @@ insert into seed_people values
   ('b3000000-0000-4000-8000-000000000003', 'b0000000-0000-4000-8000-000000000001', 'landlord', 'Rosa Bennett',    'rosa@landlord.example.test'),
   ('b3000000-0000-4000-8000-000000000004', 'b0000000-0000-4000-8000-000000000001', 'landlord', 'Imran Qureshi',   'imran@landlord.example.test');
 
--- Auth accounts (email + password, already confirmed). Token columns must be '' not NULL for GoTrue.
+-- Auth accounts. GoTrue needs token columns to be '' not NULL.
 insert into auth.users (
   instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
   raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
@@ -66,8 +62,7 @@ select id, agency_id, role, full_name, email from seed_people
 on conflict do nothing;
 
 -- ── Working hours (London time) ─────────────────────────────────────────
--- Every agent: Mon–Fri 09:00–17:30. The first agent of each agency also works Sunday 10:00–16:00,
--- so the clock-change Sundays (28 Mar 2027, 31 Oct 2027) have bookable time.
+-- Mon–Fri 09:00–17:30; first agent also works Sundays, for clock-change days.
 insert into public.working_hours (agency_id, agent_id, weekday, start_local, end_local)
 select p.agency_id, p.id, d, '09:00', '17:30'
 from seed_people p cross join generate_series(1, 5) d
@@ -80,7 +75,7 @@ insert into public.working_hours (agency_id, agent_id, weekday, start_local, end
 on conflict do nothing;
 
 -- ── Properties: 8 per agency, fictional streets ─────────────────────────
--- Agency A around Bristol, agency B around Leeds (coordinates drive the travel gap).
+-- Agency A around Bristol, agency B around Leeds.
 insert into public.properties (id, agency_id, landlord_id, ref_code, address_line1, town, postcode, lat, lng, available_from_local, available_to_local) values
   ('a4000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000001', 'HB-101', 'Flat 2, 14 Quayside Row',  'Bristol', 'BS1 4XA', 51.449500, -2.596000, null, null),
   ('a4000000-0000-4000-8000-000000000002', 'a0000000-0000-4000-8000-000000000001', 'a3000000-0000-4000-8000-000000000001', 'HB-102', '7 Larkspur Terrace',       'Bristol', 'BS6 5QT', 51.470200, -2.602500, null, null),
@@ -110,9 +105,7 @@ insert into public.properties (id, agency_id, landlord_id, ref_code, address_lin
 on conflict do nothing;
 
 -- ── Viewings ────────────────────────────────────────────────────────────
--- Weekdays of 7–18 Dec 2026 (demo week + next). Each agent has one viewing a day;
--- agents use different hours, so no agent or property ever overlaps.
--- Times are London wall-clock converted to UTC; ids are derived so reruns are no-ops.
+-- One viewing per agent per weekday; derived ids make reruns no-ops.
 with agents as (
   select p.id, p.agency_id, left(p.id::text, 1) as ag,
          row_number() over (partition by p.agency_id order by p.id) - 1 as n
@@ -158,9 +151,7 @@ cross join lateral (
 join applicants ap on ap.i = (a.n * 2 + dy.k) % 7
 on conflict do nothing;
 
--- Viewings for the newer agents, on the newer landlords' properties only, so they can
--- never clash with the generated ones above. Within Mon–Fri 09:00–17:30 and each
--- property's own window, at least 2 hours apart for the same agent (travel is easy).
+-- Newer agents on newer landlords' properties only, so they never clash above.
 insert into public.viewings (id, agency_id, property_id, agent_id, starts_at, ends_at, status,
                              cancel_reason, applicant_name, applicant_email, applicant_phone, created_by)
 select md5('vewq-seed-more-' || x.agent || '-' || x.local_start)::uuid,
@@ -198,10 +189,7 @@ from (values
 ) as x (agency, property, agent, creator, local_start, status, name, email, phone)
 on conflict do nothing;
 
--- Clock-change cases (judges test these). One per agency, first agent, Sunday hours.
---   28 Mar 2027: clocks go forward  -> 10:00 London = 09:00 UTC
---   31 Oct 2027: clocks go back     -> 10:00 London = 10:00 UTC
---   Fri 26 Mar (GMT) and Mon 29 Mar (BST): a week view that crosses the change
+-- Clock-change cases around 28 Mar and 31 Oct 2027.
 insert into public.viewings (id, agency_id, property_id, agent_id, starts_at, ends_at, status,
                              applicant_name, applicant_email, applicant_phone, created_by)
 select md5('vewq-seed-dst-' || x.agency || '-' || x.local_start)::uuid,

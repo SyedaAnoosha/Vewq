@@ -39,8 +39,7 @@ export default async function PropertyPage({ params }: PageProps<"/properties/[i
   const profile = await requireProfile();
   const supabase = await createClient();
 
-  // RLS decides visibility: staff see their agency's properties, a landlord only their own.
-  // Anything else (other agency, other landlord) comes back empty and becomes a 404.
+  // RLS decides visibility; anything not visible becomes a 404.
   const { data } = await supabase
     .from("properties")
     .select(
@@ -66,7 +65,7 @@ export default async function PropertyPage({ params }: PageProps<"/properties/[i
       (v) => v.property_id === id,
     );
   } else {
-    // RLS: an agent only gets their own viewings here; an admin gets the whole agency's.
+    // RLS: agents get their own viewings; admins get the whole agency's.
     const res = await supabase
       .from("viewings")
       .select("id, starts_at, status, applicant_name, agent:profiles(full_name)")

@@ -1,5 +1,4 @@
-// TEST-090 · axe: no serious or critical WCAG 2.x A/AA problems on the main screens,
-// at desktop and 360 px phone size (both Playwright projects run this file).
+// Both Playwright projects run this file: desktop and 360 px phone.
 import { test, expect, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { clearDays, login, uniqueEmail } from "./helpers";
@@ -20,7 +19,7 @@ async function expectNoSeriousIssues(page: Page, name: string) {
   expect(bad, `${name}\n${bad.join("\n")}`).toEqual([]);
 }
 
-test.describe("TEST-090 accessibility", () => {
+test.describe("accessibility", () => {
   test("public pages", async ({ page }) => {
     await page.goto("/login");
     await expectNoSeriousIssues(page, "login");
@@ -79,8 +78,7 @@ test.describe("TEST-090 accessibility", () => {
   });
 });
 
-// TEST-091 · phone size: nothing scrolls sideways and form controls are big enough to tap.
-test.describe("TEST-091 phone layout", () => {
+test.describe("phone layout", () => {
   test("no sideways scroll; controls at least 44 px tall", async ({ page }, info) => {
     test.skip(info.project.name !== "phone", "phone project only");
     await page.goto("/login");
@@ -126,8 +124,7 @@ test.describe("TEST-091 phone layout", () => {
   });
 });
 
-// TEST-092 · a booking can be made with the keyboard alone (no mouse clicks).
-test("TEST-092 keyboard-only booking", async ({ page }, info) => {
+test("keyboard-only booking", async ({ page }, info) => {
   const day = info.project.name === "phone" ? "2027-02-26" : "2027-02-19";
   clearDays([day]);
   await login(page, "admin@harbour.example.test");
@@ -150,7 +147,7 @@ test("TEST-092 keyboard-only booking", async ({ page }, info) => {
 
   await page.keyboard.type("HB-101");
   await expect(page.getByLabel("Property")).toHaveValue(/.+/);
-  // Date is already set from the URL; Tab past it (day/month/year each take a Tab) to Agent.
+  // Date comes from the URL; day, month and year each take a Tab.
   steps = 0;
   while (!(await focusedLabel()).startsWith("Agent") && steps++ < 10) {
     await page.keyboard.press("Tab");

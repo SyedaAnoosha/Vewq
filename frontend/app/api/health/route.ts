@@ -1,7 +1,6 @@
 import { connection } from "next/server";
 
-// GET /api/health -> { ok, db }. Used by the container healthcheck and the smoke test.
-// `db` is true when PostgREST (and so Postgres) answers through the gateway.
+// Healthcheck: `db` is true when Postgres answers through the gateway.
 export async function GET() {
   await connection(); // always run per request, never prerendered
 

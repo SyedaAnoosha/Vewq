@@ -1,5 +1,4 @@
-// TEST-081 · The demo data that `docker compose up` loads: two separate agencies,
-// every role, clock-change viewings, and only made-up example.test contact details.
+// The demo data that `docker compose up` loads.
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import type pg from "pg";
 import { adminDb } from "./helpers/stack";
@@ -11,7 +10,7 @@ beforeAll(async () => {
 });
 afterAll(() => db?.end());
 
-describe("TEST-081 seed data", () => {
+describe("seed data", () => {
   it("has exactly two agencies, each with 1 admin, 5 agents and 4 landlords", async () => {
     const { rows } = await db.query(
       `select a.name, p.role::text as role, count(*)::int as n

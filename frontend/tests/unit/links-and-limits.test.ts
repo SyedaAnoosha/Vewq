@@ -1,4 +1,3 @@
-// TEST-060 (token side) and TEST-069 · magic-link tokens and the applicant-page rate limit.
 import { describe, it, expect } from "vitest";
 import { hashToken, isTokenShape, newToken } from "@/lib/magic-link";
 import { rateLimited } from "@/lib/rate-limit";
@@ -25,7 +24,7 @@ describe("magic-link tokens", () => {
   });
 });
 
-describe("TEST-069 rate limit on the applicant pages", () => {
+describe("rate limit on the applicant pages", () => {
   it("allows `limit` hits per window, then refuses, per key", () => {
     const key = `test:${Math.random()}`;
     const now = 1_000_000;

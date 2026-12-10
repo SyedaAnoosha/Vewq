@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import styles from "./ui.module.css";
 
-/** Message box above a form. Errors are announced (role=alert); others are polite. */
+/** Message box above a form; errors use role=alert. */
 export function FormAlert({
   tone = "error",
   children,
